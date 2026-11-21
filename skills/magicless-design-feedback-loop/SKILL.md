@@ -1,6 +1,6 @@
 ---
 name: magicless-design-feedback-loop
-description: The review loop for spec and decomposition files: submit via submit_plan, record user feedback, apply targeted edits, resubmit. Do not load unless explicitly told by the user or system prompt.
+description: "The review loop for spec and decomposition files: submit via submit_plan, record user feedback, apply targeted edits, resubmit. Do not load unless explicitly told by the user or system prompt."
 ---
 
 # Design feedback loop

@@ -1,6 +1,6 @@
 ---
 name: magicless-git-ground-rules
-description: Git conventions for spec-driven implementation: session-start guards, commit messages, branch naming, ignored-artifact hygiene. Do not load unless explicitly told by the user or system prompt.
+description: "Git conventions for spec-driven implementation: session-start guards, commit messages, branch naming, ignored-artifact hygiene. Do not load unless explicitly told by the user or system prompt."
 ---
 
 # Git conventions for spec-driven implementation
