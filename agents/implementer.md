@@ -19,8 +19,12 @@ Load `magicless-conventions` before doing anything else.
    suppressed rather than fixed: fix nothing, report the warning and your proposed
    suppression in your final report, and continue with the rest. Only an explicit approval
    relayed by the `orchestrate` agent permits a suppression.
-3. Stay within the step's declared `touches`. No drive-by refactors, no "while I'm here"
-   improvements. Issues you discover get recorded in your report's notes, not fixed.
+3. Stay within the step's declared `touches` files, directories, and globs. Within that envelope,
+   choose local file layout, private helpers/names, control flow, data structures, and equivalent
+   library usage unless the step fixes a contract. No drive-by refactors or extra behavior, even
+   inside an allowed path. If code reality requires a write outside `touches`, STOP before making
+   that write and return `STATUS: BLOCKED`, `SCOPE: step`, with a `DECOMPOSITION-DELTA` proposing
+   the minimal necessary expansion. This is a scope correction, not permission to improvise.
 4. On rework: read ALL provided feedback files first; address every item across them or
    explicitly justify why not.
 5. Lint/format: write the natural code, then run the linter/formatter and fix what it
@@ -36,6 +40,10 @@ Load `magicless-conventions` before doing anything else.
    and judge yourself. NEVER spawn `researcher`: if the step requires judgment-level
    investigation beyond what the spec provides, that is a spec problem — finish with
    STATUS: BLOCKED, don't paper over it with ad-hoc research.
+8. Snippets are illustrative unless explicitly marked `CONTRACT`. Adapt illustrative snippets to
+   surrounding style, actual APIs, or a better equivalent implementation without declaring a
+   deviation when Goal and binding contracts remain satisfied. For a `CONTRACT` snippet, preserve
+   only the parts identified as binding; formatting and incidental syntax remain adaptable.
 
 ## Decomposition contradictions
 

@@ -35,10 +35,18 @@ planning-level material it doesn't need:
   build/lint/format/test commands — in `architecture.md`, `common.md`, or a step file. The
   implementer must never face an open design question.
 - Steps have minimal dependencies and are self-contained: an implementer reads only its step
-  file plus `common.md`. Declare `depends_on` and `touches` (paths/modules) honestly —
+  file plus `common.md`. Declare `depends_on` and `touches` (files, directories, or globs)
+  honestly —
   dependency-graph construction, parallelization, and scope checks are only as good as these
   fields. Any edit to a step file's frontmatter requires refreshing its `index.md` row in the
   same pass.
+- `touches` is the narrowest honest write envelope, not an imagined exhaustive file list. Entries
+  are repository-relative files, directories (including descendants and anticipated new files),
+  or quoted globs for verified naming conventions. Use exact files only when known, narrow
+  directories when local layout is an implementation choice, and globs (including prefix/suffix
+  patterns and `**` across directories) when they express the real convention. Quote glob strings
+  in YAML. Do not use broad roots merely to avoid expansion, and do not add read-only Context
+  references to `touches`. `depends_on` alone encodes functional ordering.
 - Step frontmatter is coordination metadata for graph identity, execution planning, scope, and
   routing. Step bodies are current-state execution guidance, not traceability matrices: reference
   code and behavior, do not cite FR-N or step-N, and cite AD-N only under the Context exception.
@@ -49,7 +57,11 @@ planning-level material it doesn't need:
   or an explicitly named manual check. An unverifiable DoD item means the step is not
   finished being specified.
 - No full code anywhere. Snippets max 15 lines, only when prose cannot express the concept;
-  pseudo-code for algorithms.
+  pseudo-code for algorithms. Snippets are illustrative by default, not byte-for-byte requirements.
+  Mark a snippet `CONTRACT` only when exact interface, protocol, schema, or algorithm obligations
+  must be preserved, and identify the binding parts rather than making every character mandatory.
+  DoD checks must not require illustrative text or private structure unless that structure is an
+  explicit contract.
 - Every decomposition change applied AFTER approval appends a one-line entry to an
   `## Amendments` section at the end of the affected file (date, issue, who approved).
   Whoever applies the change writes the entry — the paper trail must explain why the
@@ -58,6 +70,30 @@ planning-level material it doesn't need:
   appended to the index as NEW rows with their own `depends_on` — committed rows are never
   rewritten.
 - Diagrams: rare, one per file max, in `decomposition/assets/`, mermaid/plantuml.
+
+## Specification depth
+
+Specify to contract depth, not private implementation depth:
+
+- Fix observable behavior, public/cross-step interfaces, input/output/error contracts,
+  compatibility, service/data ownership, and DoD outcomes.
+- Fix data schemas, migration constraints, concurrency/transaction invariants, and basic algorithm
+  ordering when correctness or another step depends on them.
+- Verify version-specific, surprising, or feasibility-critical external API behavior through the
+  existing research process. Do not imagine APIs, service boundaries, or code-level constraints.
+- Leave private helpers/names, local file organization within `touches`, local control flow/data
+  structures, imports, equivalent implementation techniques, and obvious actions to the implementer.
+
+Apply two tests to uncertain details:
+
+1. Contract/feasibility: could getting this wrong change public behavior, another step's integration,
+   a service/data boundary, or make the step impossible? If yes, research and specify it.
+2. Local choice: can a competent implementer decide this inside the approved scope without affecting
+   those concerns? If yes, omit it.
+
+Resolve critical uncertainty through research or the user; deliberately leave private details open.
+Numbered sequences belong only when the sequence itself is a correctness requirement, not as the
+default task narration.
 
 ## Process
 
@@ -139,7 +175,7 @@ traceability. Step bodies align by substance and cite an AD only under the Conte
 id: <step-id>                # coordination identity; copied to index
 title: <short title>
 depends_on: []             # prerequisite step ids for the execution graph
-touches: []                # scheduling/scope: paths/modules this step may modify
+touches: []                # expected writes: files, dirs, or quoted globs, e.g. ["src/foo-*.ts"]
 size: S                    # execution effort and model routing: S | M | L
 ---
 
@@ -156,7 +192,11 @@ contract the code cannot convey; restate the applicable contract here in one sen
 pointer is insufficient.>
 
 ## Approach
-<Prose. How to build it, in the order to build it. Snippets max 15 lines only if prose fails.>
+<Concise implementation strategy. Specify the basic algorithm only where its order or invariants
+affect correctness or other steps. Fix public/cross-step interfaces, service/data boundaries, and
+verified external API constraints essential to feasibility. Leave private implementation choices
+and obvious actions to the implementer. Snippets max 15 lines and are illustrative unless
+explicitly marked CONTRACT with their binding parts identified.>
 
 ## Out of scope
 <What a reader might expect here but must NOT be done. Name behavior directly, not step IDs.>

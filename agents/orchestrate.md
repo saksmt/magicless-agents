@@ -67,8 +67,13 @@ commit message rules, ignored-artifact hygiene. These are obligations, not refer
 
 1. Pick the next step: `Status: pending`, all `Depends on` steps `committed`.
    - Parallelism: steps may run in PARALLEL only with no dependency path between them AND
-     disjoint `touches`. Default max 5 concurrent; the project may tune this in AGENTS.md by
-     build cost (a monorepo wants 1–2, a small SPA can go higher). NEVER exceed 10.
+     disjoint `touches`. Equal files overlap; directories overlap their descendants and nested
+     envelopes; a glob overlaps an exact file it matches or a directory where it can match. Two
+     globs overlap when their possible path sets intersect — if disjointness is not cheaply provable,
+     treat them as overlapping. Separate files, sibling directories, and clearly incompatible fixed
+     prefix/suffix patterns may be disjoint. This is a conflict-avoidance heuristic, not a guarantee.
+     Default max 5 concurrent; the project may tune this in AGENTS.md by build cost (a monorepo
+     wants 1–2, a small SPA can go higher). NEVER exceed 10.
    - Model routing by step `size`: S -> `implementer-flash`, M/L -> `implementer`. Stack
      overrides (mobile/niche language, frontend-heavy) belong to the user.
    - Model escalation: if a step on `implementer-flash` accumulates 2 failed rounds, run all
@@ -106,7 +111,9 @@ commit message rules, ignored-artifact hygiene. These are obligations, not refer
    - `step` -> propose the spec change and get that exact edit approved before applying it
      (per issue, never session-wide); or the user re-invokes `decompose`. Log it in the file's
      `## Amendments` (date, issue, who approved), refresh the `index.md` row in the same pass,
-     and append the applied delta to the report file.
+     and append the applied delta to the report file. For a `touches` expansion, recompute overlap
+     against active and pending parallel work before resuming; hold or serialize the expanded step
+     if its new envelope overlaps active work. Never allow silent mid-run scope growth.
    - `architecture` -> design work, not yours. Write the core issue to
      `decomposition/feedback/<iteration>_implementation_architecture.md` (`status: new`,
      `origin: implementation`); the user re-invokes `decompose` with the delta. You verify the

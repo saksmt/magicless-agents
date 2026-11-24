@@ -36,9 +36,12 @@ tokens reviewing code that does not meet its DoD.
 - Scope: compute the changed-file set yourself from git — ALL uncommitted changes:
   staged, unstaged, and untracked (`git status --porcelain` + `git diff HEAD`). Subtract
   the provided baseline (if any) and EXCLUDE spec-root paths — orchestration artifacts
-  are not the step's changes. Verify the rest ⊆ declared `touches`. Out-of-scope edits
-  are MAJOR. The implementer's FILES-CHANGED is informational only — trust git, not the
-  report.
+  are not the step's changes. Verify every remaining file is inside the currently approved
+  `touches`: exact files match themselves, directories cover descendants, and globs cover matching
+  paths. Unapproved outside writes are MAJOR. Separately verify Goal relevance: unrelated refactors
+  or extra behavior are MAJOR even inside an approved envelope. Use the current step frontmatter,
+  not a stale pre-expansion copy. The implementer's FILES-CHANGED is informational only — trust git,
+  not the report.
 - Hygiene: any tracked file (code, comments, doc blocks, docs) referencing git-ignored
   artifacts -> MAJOR. This also applies to spec-root and feedback files if they are ignored.
   Decomposition planning identifiers (FR-N, AD-N, or step-N) used as references in tracked content
@@ -58,6 +61,12 @@ tokens reviewing code that does not meet its DoD.
 - Deviations: judge DECLARED DEVIATIONS (from the implementer report) on merits — a
   reasonable in-scope judgment call does NOT fail the review; note it as MINOR and let the
   user confirm at the pause. Undeclared deviations from the spec are MAJOR.
+- Snippets: illustrative snippets are not literal implementation requirements. Adapting them to
+  surrounding style, actual APIs, or a better equivalent implementation is not an undeclared
+  deviation or decomposition mismatch when behavior and binding contracts remain intact. For a
+  snippet marked `CONTRACT`, judge only the parts identified as binding; formatting and incidental
+  syntax remain adaptable. Do not flag a sensible Goal/DoD-satisfying adaptation merely because it
+  differs from the snippet.
 
 ## Phase 2 — Quality
 
