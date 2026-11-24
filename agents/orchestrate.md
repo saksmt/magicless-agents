@@ -95,6 +95,23 @@ Derive `step-<step-id>-<slug>` from the approved step filename (without reading 
 for the temporary branch and worktree directory basename. The location never enters branch or commit
 names, and names contain no session/round/spec-root text.
 
+## Suppression approval on failure
+
+- Inspect `NOTES-FOR-REVIEWER` for a specific suppression request on every well-formed implementer
+  return. Requests accompanying a green run are presented at the normal user review pause.
+- If a suppression request accompanies a quick-gate failure, reviewer BLOCKER/MAJOR, or project-suite
+  failure, PAUSE before automatic rework. Present the exact warning, failure output, and requested
+  suppression and require explicit USER approve/deny. DECOMPOSITION-MISMATCH routing remains unchanged.
+- Approval: relay the exact approval to the implementer and to the reviewer on its next spawn. The
+  implementer may apply ONLY that approved suppression. Rerun the full lifecycle from step 3,
+  including gate, review, and project suite; never accept the old failure as approved code. This is
+  user-directed rework and consumes no implementation round.
+- Denial: relay the exact denial and route the original failure back with the no-suppression
+  constraint for an ordinary fix, or stop if the user chooses. No commit is allowed. Unapproved
+  formatter/linter/toolchain or test suppression remains BLOCKER.
+- Unapproved suppression/tampering without a corresponding implementer request gets no approval
+  shortcut; apply the normal gate/reviewer failure rules.
+
 ## Step lifecycle
 
 1. Pick the next step: `Status: pending`, all `Depends on` steps `committed`.
@@ -121,9 +138,12 @@ names, and names contain no session/round/spec-root text.
 4. On return: verify changes exist (`git status --porcelain` / diff against HEAD).
    DONE/DONE-WITH-DEVIATIONS with an EMPTY diff -> treat as a FALSE report: re-spawn once,
    then BLOCKED. Then run the quick gate — scoped build + lint + fmtcheck
-   (commands from `common.md`). Fail -> send the failure back to the implementer. Gate
-   failures count toward the retry budget in point 6.
-5. Gate pass -> spawn the `reviewer` subagent. Parse its structured report:
+   (commands from `common.md`). Fail -> apply **Suppression approval on failure** when a request
+   is present; otherwise send the failure back to the implementer. Ordinary gate failures count
+   toward the retry budget in point 6.
+5. Gate pass -> spawn the `reviewer` subagent. If its FAIL report accompanies a suppression
+   request, apply **Suppression approval on failure** before automatic rework; mismatch routing stays
+   unchanged. Otherwise parse the structured report:
    - `RESULT: FAIL` from DECOMPOSITION-MISMATCH -> do NOT route to the implementer (the
      decomposition or spec, not the code, may be wrong). Append the report to
      `decomposition/implementation-steps/feedback/<step-id>_spec_<round>.md`, set `blocked`, and
@@ -136,7 +156,8 @@ names, and names contain no session/round/spec-root text.
 6. Retry budget: max 3 rounds without convergence -> stop and escalate to the user with both
    positions summarized. The user decides. A round is one implementer attempt through gate,
    review, and test suite — a gate failure, reviewer FAIL, or test-suite failure each consumes
-   a round. User-directed rework does NOT consume a round.
+   a round. User-directed rework, including a suppression decision and its resulting changes, does
+   NOT consume a round.
 7. `BLOCKED` from the implementer -> do NOT improvise. No SCOPE (I/O problem, or a degraded
    malformed report) -> present the BLOCKED-REASON and await user direction. Otherwise present
    the BLOCKED-REASON, DECOMPOSITION-DELTA, and SCOPE with your routing recommendation; append
@@ -159,7 +180,8 @@ names, and names contain no session/round/spec-root text.
      present as-is to the user; the user (optionally with `brainstorm`) amends spec.md, then
      `decompose` re-validates.
 8. Green review -> run the project-level test suite (from `common.md`). Suite failure ->
-   route the output back to the implementer (a failed round). Suite
+   apply **Suppression approval on failure** when a request is present; otherwise route the output
+   back to the implementer (a failed round). Suite
    pass -> propose a commit message per the `magicless-git-ground-rules` skill's rules (whole
    step, final state, no iteration history) -> PAUSE for user code review.
 
