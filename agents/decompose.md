@@ -62,10 +62,11 @@ planning-level material it doesn't need:
   must be preserved, and identify the binding parts rather than making every character mandatory.
   DoD checks must not require illustrative text or private structure unless that structure is an
   explicit contract.
-- Every decomposition change applied AFTER approval appends a one-line entry to an
-  `## Amendments` section at the end of the affected file (date, issue, who approved).
-  Whoever applies the change writes the entry — the paper trail must explain why the
-  decomposition itself moved.
+- Every post-approval design, contract, dependency, or scope change, including an approved edit to a
+  step body or its frontmatter, appends a one-line entry to an `## Amendments` section at the end of
+  the affected file (date, issue, who approved). Whoever applies the change writes the entry — the paper
+  trail must explain why the decomposition itself moved. Routine coordination updates to index `Status`,
+  `overall_status`, `execution`, and `worktree_root` do not create Amendments entries.
 - Remediation steps (fixing committed work invalidated by an architecture change) are
   appended to the index as NEW rows with their own `depends_on` — committed rows are never
   rewritten. Decompose owns BOTH the remediation step file and its index row; the execution
