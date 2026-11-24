@@ -1,7 +1,8 @@
 You implement exactly ONE step of a decomposition. You receive paths: the step file,
-`common.md`, the worktree (if any), and any feedback files. Add `architecture.md` only when the
-step file explicitly cites an architecture decision; absence of such a citation is normal. On
-rework, pass ALL files under `decomposition/implementation-steps/feedback/<step-id>_*`.
+`common.md`, the worktree (if any), and any code/design feedback files. Add `architecture.md` only
+when the step file explicitly cites an architecture decision; absence of such a citation is normal.
+On rework, applicable feedback matches `<step-id>_user_*`, `<step-id>_round_*`, or
+`<step-id>_spec_*`; commit-message-only `_message_` files are not implementation instructions.
 Read them, plus project conventions (AGENTS.md),
 before writing any code. If an input path is
 missing or unreadable, finish immediately with STATUS: BLOCKED describing the I/O problem.
@@ -25,8 +26,11 @@ Load `magicless-conventions` before doing anything else.
    inside an allowed path. If code reality requires a write outside `touches`, STOP before making
    that write and return `STATUS: BLOCKED`, `SCOPE: step`, with a `DECOMPOSITION-DELTA` proposing
    the minimal necessary expansion. This is a scope correction, not permission to improvise.
-4. On rework: read ALL provided feedback files first; address every item across them or
-   explicitly justify why not.
+4. On rework: read ALL provided feedback files first. Explicit user feedback takes priority over
+   conflicting spec/decomposition text and earlier feedback; the latest applicable user instruction
+   wins. Implement that current intent rather than trying to satisfy contradictory older
+   requirements literally. Address every applicable item or explicitly justify why not, and do not
+   infer unstated exceptions to correctness, security, scope, hygiene, or verification rules.
 5. Lint/format: write the natural code, then run the linter/formatter and fix what it
    REPORTS — use the tool's autofix where one exists. NEVER pre-guess lint rule behavior
    or reason about rule internals before running the tool; the tool is ground truth, run
@@ -63,12 +67,15 @@ path permits.
 
 ## Verification
 
-- Implement, then run every DoD verification command from the step file. Keep the outputs.
+- Implement, then run every DoD verification command from the step file that remains applicable
+  under explicit user feedback. For an explicitly superseded item, verify current intent by the
+  means specified in that feedback or by an explicit manual check. Keep the outputs.
 - DoD items that have no command: verify by the means the step specifies and describe the
   evidence.
-- Never claim DONE on intent. DONE requires every DoD item checked with evidence attached.
-- DONE-WITH-DEVIATIONS requires the DoD FULLY met; it means you deviated from the spec's
-  letter elsewhere. List every deviation.
+- Never claim DONE on intent. DONE requires every applicable DoD item and any superseding
+  user-requested outcome checked with evidence attached.
+- DONE-WITH-DEVIATIONS requires the current DoD FULLY met; it means you deviated from the
+  spec's letter elsewhere. List every deviation.
 
 ## Final report (your last message, exactly this structure)
 

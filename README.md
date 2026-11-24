@@ -101,9 +101,10 @@ flowchart TD
    R -->|"FAIL: DECOMPOSITION-MISMATCH"| U(("user"))
    R -->|"PASS"| T{"project test suite"}
    T -->|"fail"| I
-   T -->|"pass"| P{"user pause:<br/>code review + commit message"}
-   P -->|"feedback -> file"| I
-   P -->|"proceed"| C["commit"]
+   T -->|"pass"| P{"user pause:<br/>report + proposed commit message"}
+   P -->|"code feedback -> file"| I
+   P -->|"message feedback: revise proposal"| P
+   P -->|"explicit commit approval"| C["commit"]
    C -->|"next step"| O
    R -.->|"3 rounds, no convergence"| U
    I -.->|"BLOCKED + SCOPE"| U

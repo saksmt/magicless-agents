@@ -32,6 +32,9 @@ and nothing else — no spec-root paths, no session ids, no round numbers.
   the same step (review findings, rework) never happened as far as history is concerned.
 - Refine the implementer's SUGGESTED-COMMIT-MESSAGE to the repo's convention (check git
   history and AGENTS.md for style — conventional commits or otherwise).
+- A suggested message is never commit authorization. Message-only feedback means refine and
+  re-present the proposal without a code-rework loop; commit only after explicit approval of the
+  current proposal and final code state.
 - Never include ignored-artifact references (see below).
 - Do not use decomposition planning identifiers (FR-N, AD-N, or step-N) as commit-message
   references, even when the spec artifacts are tracked. Describe the final behavior instead.

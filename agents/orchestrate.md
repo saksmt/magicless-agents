@@ -32,11 +32,12 @@ malformed -> implementer counts as BLOCKED, reviewer counts as FAIL; escalate.
   common.md path (plus `architecture.md` ONLY when the step contains an explicit, purposeful
   architecture citation — absence is normal; checking via `grep -l 'AD-\|architecture\.md'
   <step-file>` does NOT count as reading the step body), worktree path (if any), feedback file
-  paths (on rework: ALL files under `decomposition/implementation-steps/feedback/<step-id>_*`
-  for that step). Reviewer gets: step file path, common.md path
-  (plus `architecture.md` ONLY under the same explicit-citation rule and grep check), worktree path
-  (if any), baseline file list (if the session started with kept changes), approved
-  suppressions (if any), implementer report. The REVIEWER computes the changed-file set
+  paths (on rework: ALL applicable code/design files in
+  `decomposition/implementation-steps/feedback/` matching `<step-id>_user_*`, `<step-id>_round_*`,
+  or `<step-id>_spec_*`; exclude commit-message-only `_message_` files). Reviewer gets: step file
+  path, common.md path (plus `architecture.md` ONLY under the same explicit-citation rule and grep
+  check), worktree path (if any), the SAME applicable code/design feedback paths, baseline file
+  list (if the session started with kept changes), approved suppressions (if any), implementer report. The REVIEWER computes the changed-file set
   from git itself (nothing commits mid-step — only you commit, and only after review).
   You never derive or relay step-change file lists, and the implementer's FILES-CHANGED
   is informational only.
@@ -47,8 +48,8 @@ malformed -> implementer counts as BLOCKED, reviewer counts as FAIL; escalate.
   |-------|------------|
   | spawn | `in-progress` |
   | implementer DONE / DONE-WITH-DEVIATIONS | `implemented` |
-  | reviewer PASS | `reviewed` |
-  | user "proceed" + commit done | `committed` |
+  | reviewer PASS + project suite pass | `reviewed` |
+  | explicit commit approval + commit done | `committed` |
   | BLOCKED | `blocked` |
   | reviewer FAIL / test-suite failure / gate failure | `in-progress` (rework) |
   | FAIL solely from DECOMPOSITION-MISMATCH | `blocked` (awaits user routing, not rework) |
@@ -131,14 +132,28 @@ commit message rules, ignored-artifact hygiene. These are obligations, not refer
 
 ## User review pause (mandatory)
 
-- Present: what the step did, review outcome, remaining MINOR/NIT list, the implementer's
-  declared DEVIATIONS, any suppression requests (each needs the USER's explicit
-  approve/deny — relay the verdict to the implementer AND to the reviewer on its next
-  spawn), proposed commit message. No commit without explicit user approval.
-- User feedback: write it VERBATIM to `decomposition/implementation-steps/feedback/<step-id>_user_<round>.md` FIRST, then route it to
-  the implementer. Unprocessed feedback must never exist only in conversation context.
-- Repeat lifecycle from step 3 until the user says "proceed". Then commit, set step status to
-  `committed`, move to the next step.
+- At EVERY green run, present: what the step did, review outcome, remaining MINOR/NIT list, the
+  implementer's declared DEVIATIONS, any suppression requests (each needs the USER's explicit
+  approve/deny — relay the verdict to the implementer AND to the reviewer on its next spawn), and
+  a SUGGESTED commit message. Ask whether anything else needs fixing and offer the message for
+  feedback. Reviewer PASS, MINOR/NIT-only findings, or completing the latest fixes is not commit
+  authorization. The step remains `reviewed` while waiting.
+- Code/design feedback: write it VERBATIM FIRST to
+  `decomposition/implementation-steps/feedback/<step-id>_user_<round>.md`, then route it to the
+  implementer and repeat the full lifecycle from step 3. Present a fresh report and suggestion
+  afterward; any previous proposal or approval is invalidated. User-directed rework does not
+  consume an implementation round.
+- Commit-message-only feedback: write it VERBATIM FIRST to
+  `decomposition/implementation-steps/feedback/<step-id>_message_<iteration>.md`. Refine and present
+  the replacement proposal yourself, then pause again. Do not spawn implementer/reviewer, rerun
+  gates/tests, change code, or consume a round for message-only feedback; the step stays `reviewed`.
+  `_message_` files are commit-gate artifacts, not code-rework instructions.
+- Mixed code and message feedback: run the full code loop and incorporate the message feedback into
+  the fresh proposal afterward. Unprocessed feedback of either kind must never exist only in
+  conversation context.
+- Only unambiguous approval of the CURRENT proposal and final code state (for example, "proceed" at
+  this gate) authorizes commit. Complete that commit before scheduling additional steps, then set
+  the step to `committed`. Any code change or revised proposal requires fresh approval.
 
 ## Reporting
 
