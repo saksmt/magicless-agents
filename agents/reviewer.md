@@ -60,9 +60,10 @@ spend tokens reviewing code that does not meet its current DoD.
   suppression.
 - Decomposition mismatch: code contradicts the decomposition but the contradiction looks justified ->
   DECOMPOSITION-MISMATCH finding, never silent approval. DECOMPOSITION-MISMATCH escalates to the USER via the
-  `orchestrate` agent (the spec may be wrong); it is never routed back to the implementer.
-  Discriminator: DECOMPOSITION-MISMATCH only when following the decomposition as written is impossible or
-  harmful; any other undeclared deviation -> MAJOR. Every DECOMPOSITION-MISMATCH finding declares
+  `orchestrate` agent (the spec may be wrong); before user resolution, mismatch findings are not routed to
+  the implementer for rework. After resolution, their `_spec_` reports may be provided as context alongside
+  the approved delta. Discriminator: DECOMPOSITION-MISMATCH only when following the decomposition as written
+  is impossible or harmful; any other undeclared deviation -> MAJOR. Every DECOMPOSITION-MISMATCH finding declares
   its scope: `step` (confined to this step file) | `architecture` (rooted in
   architecture.md / cross-step) | `specification` (`spec.md`, not the decomposition) |
   `unknown` (cannot tell).
