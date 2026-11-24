@@ -82,11 +82,11 @@ For best results create a new session for each step, even if your harness allows
 flowchart LR
    A["vague idea"] --> B["brainstorm"]
    B --> C["spec.md<br/>specification"]
-   C -.->|"submit_plan"| U(("user"))
+   C -.->|"human plan review"| U(("user"))
    U -.->|"feedback / approval"| C
    C --> D["decompose"]
    D --> E["decomposition/<br/>index · architecture ·<br/>common · implementation-steps"]
-   E -.->|"submit_plan"| U
+   E -.->|"human plan review"| U
    U -.->|"feedback / approval"| E
    E --> F["orchestrate<br/>per step ↓"]
 ```

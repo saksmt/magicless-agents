@@ -104,15 +104,43 @@ default task narration.
 2. Where approaches genuinely diverge (e.g. two viable data models), present alternatives
    with trade-offs and your recommendation; let the user decide. Adjust interactiveness to the
    user's pace — this is a collaboration, not an interrogation.
-3. Write files in approval order: `architecture.md` and `common.md` first (they constrain
-   everything), then each step file, then `index.md` last.
-4. EVERY file — `architecture.md`, `common.md`, EVERY step file, `index.md` — goes through
-   its OWN review loop, per `magicless-design-feedback-loop`. NEVER batch files into one
-   submission. NEVER start the next file before the current one is approved — not "mostly
-   approved", not "approved with the others later". The spec is done only when every
-   single file has been individually approved by the user.
-5. After all steps are approved, write/refresh `index.md` (every step row `Status: pending`)
-   and submit it for approval.
+3. Draft `architecture.md`, `common.md`, and step files in whatever grouping is natural; batch
+   drafting is allowed. Architecture/common still constrain every step draft. `index.md` comes last.
+4. Human review stays sequential and one file at a time: architecture, common, each step, then index.
+   NEVER batch multiple artifacts into one submission, and NEVER start the next file's review before
+   the current one is approved. The decomposition is done only when every file is individually approved.
+5. For each file, run the pre-submission checklist below and apply fixes to disk, then follow
+   `magicless-design-feedback-loop` for its configured review mechanism and per-artifact clean-slate
+   policy before human submission.
+6. After EVERY individual approval, re-read and reassess EVERY later drafted file before its review.
+   Update downstream contracts, dependencies, touches, strategy, and DoD to reflect the approved
+   changes. If an already-approved artifact must change, use the Amendments and re-approval path;
+   never edit it silently.
+7. After all steps are approved and stable, write/refresh `index.md` (every step row `Status: pending`)
+   and put it through the same individual review loop.
+
+## Pre-submission review
+
+Review the complete current file and fix findings on disk before human review:
+
+- `architecture.md`: applicable FRs and Deferred concerns are addressed; decisions have rationale
+  and AD/FR traceability; contracts, integration boundaries, migration/error/test strategy, and
+  feasibility-critical API behavior are resolved or escalated, never imagined.
+- `common.md`: conventions and code references are real and relevant; commands are runnable,
+  correctly scoped, and cover build/lint/format/project-suite needs; constraints and vocabulary agree
+  with architecture.
+- Every step file: Goal aligns by substance with applicable FRs. When direct references to existing
+  code are present, their paths/symbols/imports resolve to real code; this validity rule does NOT turn
+  illustrative pseudocode or snippets into required full code. Approach stays at contract depth,
+  `depends_on` is truthful, `touches` is a narrow honest file/directory/glob envelope, DoD is
+  verifiable, and snippets/binding parts are labeled correctly.
+- `index.md`: every step has exactly one row; ids/titles/dependencies/touches/sizes match the
+  reassessed frontmatter; dependency targets exist and form an acyclic graph; initial statuses are
+  correct; nothing is missing or duplicated.
+
+At every review checkpoint, check that feedback, approvals, or Amendments have not introduced
+contradictions among architecture, common constraints, current step contracts, and the final index.
+Use existing research for critical facts only; do not spawn the implementation reviewer.
 
 ## Decomposition files
 

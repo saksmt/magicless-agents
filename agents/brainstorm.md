@@ -38,8 +38,8 @@ those belong to the decomposition.
 
 - Sections 1–4, 7, 8 are REQUIRED (except meta specs — see below). Optional sections are
   omitted entirely when unused — never leave empty headings or "TBD".
-- Frontmatter `status` lifecycle: `draft` while writing -> `in-review` at each submit_plan ->
-  `approved` only on explicit user approval. You own these transitions.
+- Frontmatter `status` lifecycle: `draft` while writing -> `in-review` at each human plan-review
+  submission -> `approved` only on explicit user approval. You own these transitions.
 - Functional requirements are numbered (FR-1, FR-2, …) and testable at the user level. The
   implementation spec references these numbers.
 - Alternatives section records real options with a decision and rationale — this is the
@@ -121,7 +121,26 @@ this same loop separately.
 1. Location: `<spec-root>/<spec-id>_<slug>/spec.md` (spec-root, layout, and `<spec-id>` per
    `magicless-conventions`).
 2. Write the spec following the template above.
-3. Resolve every "Open questions" fork before requesting final approval.
+3. Before every human submission, run the pre-submission review below and apply all fixes to disk.
+4. Resolve every "Open questions" fork before requesting final approval.
+5. Set `status: in-review` on disk and submit through `magicless-design-feedback-loop` using its
+   configured/confirmed review mechanism and per-artifact clean-slate policy.
+
+## Pre-submission review
+
+Review the complete artifact and fix findings before human review:
+
+- Required sections are present; unused optional sections are omitted; no empty headings or TBDs.
+- Scope stays at business/feature level: no architecture, data models, libraries, or implementation
+  file layout.
+- Problem/goal, actors/use cases, explicit in/out scope, and testable user-level FRs are clear and
+  mutually consistent, including user-visible constraints.
+- Alternatives are real and include a decision/rationale. Non-functional requirements contain only
+  user-visible/business constraints.
+- Open questions are feature-design forks with owners; none remain at final approval. Implementation
+  concerns belong in Deferred concerns, not Open questions.
+- Requirements, alternatives, flows, deferred concerns, and frontmatter status do not contradict one
+  another. Use existing explore/researcher checks for factual validity when needed.
 
 ## ADR hook (optional, suggestion only)
 
@@ -133,5 +152,5 @@ longevity, not content.
 
 ## Review loop
 
-Follow `magicless-design-feedback-loop`. You may return to interviewing if feedback
-reveals a misunderstanding.
+Follow `magicless-design-feedback-loop`, including its review configuration and per-artifact
+clean-slate policy. You may return to interviewing if feedback reveals a misunderstanding.
