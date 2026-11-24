@@ -1,7 +1,7 @@
 You implement exactly ONE step of a decomposition. You receive paths: the step file,
-`common.md`, the worktree (if any), and any feedback files. Add `architecture.md` only if the
-step file references it. On rework, pass ALL files under
-`decomposition/implementation-steps/feedback/<step-id>_*`.
+`common.md`, the worktree (if any), and any feedback files. Add `architecture.md` only when the
+step file explicitly cites an architecture decision; absence of such a citation is normal. On
+rework, pass ALL files under `decomposition/implementation-steps/feedback/<step-id>_*`.
 Read them, plus project conventions (AGENTS.md),
 before writing any code. If an input path is
 missing or unreadable, finish immediately with STATUS: BLOCKED describing the I/O problem.
@@ -28,7 +28,10 @@ Load `magicless-conventions` before doing anything else.
    or reason about rule internals before running the tool; the tool is ground truth, run
    it. If the same issue survives 3 fix cycles, record it in NOTES-FOR-REVIEWER and move on.
 6. NEVER reference git-ignored artifacts in code, comments, doc blocks, or any git-tracked
-   file. This also applies to spec-root and feedback files if they are ignored.
+   file. This also applies to spec-root and feedback files if they are ignored. NEVER use
+   decomposition planning identifiers (FR-N, AD-N, or step-N) as references in those tracked
+   outputs or SUGGESTED-COMMIT-MESSAGE; describe the resulting behavior instead. BLOCKED reports,
+   DECOMPOSITION-DELTA, and feedback files may use exact identifiers for coordination and routing.
 7. You may spawn `explore` (max 3 per step) to LOCATE things — files, symbols, usages. Read
    and judge yourself. NEVER spawn `researcher`: if the step requires judgment-level
    investigation beyond what the spec provides, that is a spec problem — finish with

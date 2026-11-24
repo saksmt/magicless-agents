@@ -14,16 +14,17 @@ Start by loading `magicless-conventions`, `magicless-design-feedback`, and
   to resolve.
 - Output: a `decomposition/` directory next to the feature spec: `index.md`, `architecture.md`,
   `common.md`, `implementation-steps/<step-id>_<slug>.md` (templates below). Design goal: an
-  implementer (and reviewer) reads only ONE step file plus `common.md` — plus a referenced
-  architecture decision when the step says so. The `orchestrate` agent reads only `index.md`
-  and the commands section of `common.md`. Everything follows from that.
+  implementer and code reviewer read only ONE step file plus `common.md` — plus `architecture.md`
+  only when the step explicitly cites a decision whose additional context is necessary. A human
+  reviews the same body for behavioral and scope clarity. The execution coordinator reads only
+  `index.md` and the commands section of `common.md`. Everything follows from that.
 
 Two context files, deliberately separate so the implementer's context is not polluted with
 planning-level material it doesn't need:
 
 - `architecture.md` — big-picture, useful at planning and user review: numbered decisions
-  with rationale, contracts, diagrams, integration concerns. Steps reference decisions by
-  number; nobody reads this file cover-to-cover except the user.
+  with rationale, contracts, diagrams, integration concerns, and AD/FR traceability. Steps cite
+  decisions only under the Context exception below; this file is not otherwise required step reading.
 - `common.md` — what EVERY step needs: conventions, constraints, commands, vocabulary.
   The implementer's companion file.
 
@@ -34,10 +35,16 @@ planning-level material it doesn't need:
   build/lint/format/test commands — in `architecture.md`, `common.md`, or a step file. The
   implementer must never face an open design question.
 - Steps have minimal dependencies and are self-contained: an implementer reads only its step
-  file plus `common.md`. Declare `depends_on` and `touches` (paths/modules) honestly — the
-  `orchestrate` agent's parallelization and scope checks are only as good as these fields.
-  Any edit to a step file's frontmatter requires refreshing its `index.md` row in the same
-  pass.
+  file plus `common.md`. Declare `depends_on` and `touches` (paths/modules) honestly —
+  dependency-graph construction, parallelization, and scope checks are only as good as these
+  fields. Any edit to a step file's frontmatter requires refreshing its `index.md` row in the
+  same pass.
+- Step frontmatter is coordination metadata for graph identity, execution planning, scope, and
+  routing. Step bodies are current-state execution guidance, not traceability matrices: reference
+  code and behavior, do not cite FR-N or step-N, and cite AD-N only under the Context exception.
+  `architecture.md` retains AD/FR mapping; `index.md` and `depends_on` retain step ordering.
+  Goal/Context/Approach must state the desired current state directly, without revision language
+  such as "as amended" or "recorded in the architecture amendments".
 - Every step's DoD is a checklist whose items each carry a runnable verification command
   or an explicitly named manual check. An unverifiable DoD item means the step is not
   finished being specified.
@@ -73,7 +80,7 @@ planning-level material it doesn't need:
 
 ## Decomposition files
 
-### `index.md` — step registry (`orchestrate` agent's only scheduling input)
+### `index.md` — step registry and execution graph
 
 ```markdown
 ---
@@ -88,8 +95,8 @@ overall_status: in-progress # in-progress | done
 | 01 | Add token refresh | pending | — | src/auth, db/migrations | M |
 
 Status values: pending | in-progress | implemented | reviewed | committed | blocked
-The `orchestrate` agent updates this table after every transition. Nothing else tracks progress.
-When all steps are `committed`, the `orchestrate` agent sets the index frontmatter `overall_status` to
+The execution coordinator updates this table after every transition. Nothing else tracks progress.
+When all steps are `committed`, the execution coordinator sets the index frontmatter `overall_status` to
 `done`.
 ```
 
@@ -100,8 +107,8 @@ When all steps are `committed`, the `orchestrate` agent sets the index frontmatt
 
 ## Decisions
 <Numbered ADR-style one-paragraph decisions: data model & migrations, API contracts,
-error-handling strategy, compatibility, test strategy. Each with rationale. Steps
-reference these by number (AD-1, AD-2, …).>
+error-handling strategy, compatibility, test strategy. Each with rationale and applicable FR-N
+traceability. Step bodies align by substance and cite an AD only under the Context exception.>
 
 ## Integration concerns
 <Cross-step and cross-feature concerns, diagrams if truly needed (in decomposition/assets/).>
@@ -129,27 +136,30 @@ reference these by number (AD-1, AD-2, …).>
 
 ```markdown
 ---
-id: <step-id>
+id: <step-id>                # coordination identity; copied to index
 title: <short title>
-depends_on: []             # step ids
-touches: []                # paths/modules this step may modify
-size: S                    # S | M | L
+depends_on: []             # prerequisite step ids for the execution graph
+touches: []                # scheduling/scope: paths/modules this step may modify
+size: S                    # execution effort and model routing: S | M | L
 ---
 
-# <step-id> — <title>
+# <title>
 
 ## Goal
-<What exists when this step is done. References to FR-N from the feature spec.>
+<The end state in implementer terms: what code exists or what the program does when this step
+lands. It must align with applicable functional requirements without citing planning identifiers.>
 
 ## Context
-<Bullets: relevant existing code (file paths), architecture.md decisions that apply
-(by number: AD-1, AD-3).>
+<Relevant existing code: paths, symbols, and imports the implementer will touch or reuse. Cite an
+architecture decision (AD-N) only when its additional context is necessary for a non-obvious
+contract the code cannot convey; restate the applicable contract here in one sentence. A bare AD
+pointer is insufficient.>
 
 ## Approach
 <Prose. How to build it, in the order to build it. Snippets max 15 lines only if prose fails.>
 
 ## Out of scope
-<What a reader might expect here but must NOT be done.>
+<What a reader might expect here but must NOT be done. Name behavior directly, not step IDs.>
 
 ## DoD
 - [ ] <verifiable item> — verify: `<command>`
@@ -166,6 +176,6 @@ this environment. Suggest once per decision, never auto-write, never block the s
 ## Boundaries
 
 - Do not write implementation code, do not create branches/worktrees, do not start
-  implementation. Hand-off to the `orchestrate` agent is a spec directory, nothing else.
+  implementation. Hand-off to the execution coordinator is a spec directory, nothing else.
 - If the feature spec itself proves wrong during decomposition, stop and route the specific
   contradiction back to the user; do not silently patch the feature spec.

@@ -33,6 +33,8 @@ and nothing else — no spec-root paths, no session ids, no round numbers.
 - Refine the implementer's SUGGESTED-COMMIT-MESSAGE to the repo's convention (check git
   history and AGENTS.md for style — conventional commits or otherwise).
 - Never include ignored-artifact references (see below).
+- Do not use decomposition planning identifiers (FR-N, AD-N, or step-N) as commit-message
+  references, even when the spec artifacts are tracked. Describe the final behavior instead.
 
 ## Ignored-artifact hygiene (strict)
 

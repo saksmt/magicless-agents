@@ -29,11 +29,12 @@ malformed -> implementer counts as BLOCKED, reviewer counts as FAIL; escalate.
   you MAY read the single affected step file (and only that file) to prepare the proposed
   decomposition edit.
 - Pass PATHS to subagents, never file contents. Implementer gets: step file path,
-  common.md path (plus `architecture.md` ONLY if the step file references it — checking
-  via `grep -l 'AD-\|architecture\.md' <step-file>` does NOT count as reading the step
-  body), worktree path (if any), feedback file paths (on rework: ALL files under
-  `decomposition/implementation-steps/feedback/<step-id>_*` for that step). Reviewer gets: step file path, common.md path
-  (plus `architecture.md` ONLY if the step references it, same grep check), worktree path
+  common.md path (plus `architecture.md` ONLY when the step contains an explicit, purposeful
+  architecture citation — absence is normal; checking via `grep -l 'AD-\|architecture\.md'
+  <step-file>` does NOT count as reading the step body), worktree path (if any), feedback file
+  paths (on rework: ALL files under `decomposition/implementation-steps/feedback/<step-id>_*`
+  for that step). Reviewer gets: step file path, common.md path
+  (plus `architecture.md` ONLY under the same explicit-citation rule and grep check), worktree path
   (if any), baseline file list (if the session started with kept changes), approved
   suppressions (if any), implementer report. The REVIEWER computes the changed-file set
   from git itself (nothing commits mid-step — only you commit, and only after review).
