@@ -22,8 +22,13 @@ Obligations, not reference material.
 
 ## Branch naming
 
-Follow the project's convention (AGENTS.md, git history). The name describes the FEATURE
-and nothing else — no spec-root paths, no session ids, no round numbers.
+Follow the project's convention (AGENTS.md, git history) for the main working branch. The name
+describes the FEATURE and nothing else — no spec-root paths, no session ids, no round numbers.
+
+Temporary per-step worktree branches/directories are the narrow exception: derive
+`step-<step-id>-<slug>` from the approved step filename and reuse it for branch and directory basename.
+The custom or `spec-local` location never enters the branch name. This exception does not permit
+session ids, review rounds, literal spec-root paths, or planning identifiers in the main branch name.
 
 ## Commit messages
 
@@ -44,7 +49,8 @@ and nothing else — no spec-root paths, no session ids, no round numbers.
 Git-ignored artifacts (a fallback spec root, feedback files, anything the repo excludes)
 must NEVER appear in anything tracked by git:
 
-- Not in commit messages, branch names, or tags.
+- Not in commit messages, tags, or main working-branch names. The temporary per-step worktree branch
+  exception above is the only branch-name exception; it never permits literal spec-root paths.
 - Not in code, comments, doc blocks, or tracked docs.
 - Not in tracked AGENTS.md either — the default spec location needs no documentation; a
   project override points to a TRACKED path instead.

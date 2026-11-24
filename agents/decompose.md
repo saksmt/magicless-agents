@@ -150,6 +150,8 @@ Use existing research for critical facts only; do not spawn the implementation r
 ---
 feature: <spec-id>_<slug>
 overall_status: in-progress # in-progress | done
+execution: null # null | sequential-main | sequential-worktrees | parallel-worktrees
+worktree_root: null # null | custom parent path | spec-local
 ---
 
 # Implementation index — <feature title>
@@ -159,6 +161,9 @@ overall_status: in-progress # in-progress | done
 | 01 | Add token refresh | pending | — | src/auth, db/migrations | M |
 
 Status values: pending | in-progress | implemented | reviewed | committed | blocked
+The execution coordinator resolves and maintains `execution` and `worktree_root`. Leave them `null`
+unless the user already selected values; never invent defaults. Selection changes are coordination
+metadata, not architecture/Step Amendments. `spec-local` is a symbolic preset, not a literal path.
 The execution coordinator updates this table after every transition. Nothing else tracks progress.
 When all steps are `committed`, the execution coordinator sets the index frontmatter `overall_status` to
 `done`.

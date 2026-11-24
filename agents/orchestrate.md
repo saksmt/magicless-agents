@@ -64,11 +64,42 @@ Load `magicless-conventions` (spec-root, layout, tokens) and the `magicless-git-
 skill, and follow them: session-start guards (dirty tree, default branch), branch naming,
 commit message rules, ignored-artifact hygiene. These are obligations, not reference material.
 
+## Execution selection
+
+Resolve execution before creating worktrees or scheduling steps:
+
+1. Read `execution` from project instructions and `index.md`. A direct user choice for this run takes
+   priority; conflicting explicit project/index values require clarification. A valid selection needs
+   no prompt. If project instructions supply it while the index is `null`, record it before scheduling.
+2. If no mode is selected, offer `sequential-main`, `sequential-worktrees`, and `parallel-worktrees`
+   with a graph/touches-aware recommendation: sequential-main for dependency-heavy/overlapping work,
+   sequential worktrees for isolation without parallelism, and parallel worktrees when independent
+   steps have disjoint `touches`. Never silently choose sequential-main or ban worktrees.
+3. Write the user's selection to index frontmatter before scheduling and reuse it across steps and
+   fresh orchestrator sessions. An explicit later user change updates the index. Selection changes are
+   coordination metadata, not architecture/Step Amendments.
+4. For either worktree mode, resolve `worktree_root` from project instructions and the index with the
+   same priority/conflict rules. If absent, offer a custom parent path and `spec-local`, recommend
+   based on hygiene/isolation, and persist the confirmed choice. Custom relative paths resolve against
+   the main repository root. `sequential-main` does not resolve a worktree root.
+5. Expand and validate the per-step destination before creation:
+   - Custom: `<custom-root>/step-<step-id>-<slug>`; root must be outside the main tree and `.git`.
+   - `spec-local`: `<spec-root>/<spec-id>_<slug>/worktrees/step-<step-id>-<slug>`; allowed inside the
+     main tree ONLY when `git check-ignore` confirms the destination is ignored. Otherwise ask the
+     user to configure an ignore rule or choose a custom root; nested worktrees must never appear in
+     main-tree or reviewer changesets.
+   - Reject `/` and destinations containing unrelated work. Create an approved missing parent, but
+     never overwrite or silently clean an unrelated destination.
+
+Derive `step-<step-id>-<slug>` from the approved step filename (without reading its body) and use it
+for the temporary branch and worktree directory basename. The location never enters branch or commit
+names, and names contain no session/round/spec-root text.
+
 ## Step lifecycle
 
 1. Pick the next step: `Status: pending`, all `Depends on` steps `committed`.
-   - Parallelism: steps may run in PARALLEL only with no dependency path between them AND
-     disjoint `touches`. Equal files overlap; directories overlap their descendants and nested
+   - Parallelism: steps may run in PARALLEL only in `parallel-worktrees` mode, with no dependency
+     path between them AND disjoint `touches`. Equal files overlap; directories overlap their descendants and nested
      envelopes; a glob overlaps an exact file it matches or a directory where it can match. Two
      globs overlap when their possible path sets intersect — if disjointness is not cheaply provable,
      treat them as overlapping. Separate files, sibling directories, and clearly incompatible fixed
@@ -80,10 +111,12 @@ commit message rules, ignored-artifact hygiene. These are obligations, not refer
    - Model escalation: if a step on `implementer-flash` accumulates 2 failed rounds, run all
      subsequent rounds on the full `implementer`. Escalation is sticky and resets the step's
      retry budget (point 6). Note it in the progress report.
-2. Worktree: create one per step ONLY when the project's AGENTS.md explicitly enables it
-   (default OFF when silent: sequential main tree). When enabled, load the
-   `magicless-worktree-lifecycle` skill and follow its lifecycle. Parallel execution REQUIRES per-step
-   worktrees; main-tree execution is strictly sequential.
+2. Execution mode: for `sequential-main`, use no per-step worktrees and never run implementers
+   concurrently. For `sequential-worktrees`, load `magicless-worktree-lifecycle`, create one named
+   worktree per step, and finish/merge each step before starting the next. For
+   `parallel-worktrees`, load the same skill and run concurrently only when dependency and disjoint
+   `touches` checks pass; if no eligible parallel group exists, proceed sequentially in worktrees
+   without asking for a new mode.
 3. Spawn the `implementer` subagent.
 4. On return: verify changes exist (`git status --porcelain` / diff against HEAD).
    DONE/DONE-WITH-DEVIATIONS with an EMPTY diff -> treat as a FALSE report: re-spawn once,
