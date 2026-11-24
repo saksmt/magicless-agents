@@ -163,15 +163,17 @@ Resolve execution before creating worktrees or scheduling steps:
      if its new envelope overlaps active work. Never allow silent mid-run scope growth.
    - `architecture` -> design work, not yours. Write the core issue to
      `decomposition/feedback/<iteration>_implementation_architecture.md` (`status: new`,
-      `origin: implementation`); the user re-invokes `decompose` with the delta. If committed work
-      is invalidated, propose a remediation step: decompose authors BOTH its step file and index row
-      with approval. You only verify the result, using the frontmatter-only read exception above to
-      compare every changed/new row with its step metadata. Never append the row yourself or rewrite
-      committed history on your own initiative.
+      `origin: implementation`); the user re-invokes `decompose` with the delta AND that exact
+      feedback path, which decompose must consume per the implementation-origin feedback rules. If
+      committed work is invalidated, propose a remediation step: decompose authors BOTH its step file
+      and index row with approval. You only verify the result, using the frontmatter-only read
+      exception above to compare every changed/new row with its step metadata. Never append the row
+      yourself or rewrite committed history on your own initiative.
    - `specification` / `unknown` -> write the core issue to
      `feedback/<iteration>_implementation_spec.md` (`status: new`, `origin: implementation`),
-     present as-is to the user; the user (optionally with `brainstorm`) amends spec.md, then
-     `decompose` re-validates.
+     present as-is to the user with that exact path; the user (optionally with `brainstorm`) amends
+     spec.md, then `decompose` re-validates. Pass the same feedback path through amendment and
+     revalidation so the agent completing final approval marks it addressed.
 8. Green review -> run the project-level test suite (from `common.md`). Suite failure ->
    apply **Suppression approval on failure** when a request is present; otherwise route the output
    back to the implementer (a failed round). Suite

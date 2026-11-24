@@ -43,6 +43,19 @@ Drive each file to approval:
 5. Post a short summary of what changed and resubmit the updated artifact for human review.
 6. Repeat until the user approves and no `status: new` feedback file remains for the file.
 
+## Implementation-origin feedback
+
+When invoked with an existing `origin: implementation` feedback path:
+
+- Read that exact file FIRST and treat it as required input; do not rely only on a delta summary or
+  create a duplicate feedback file for the same issue.
+- Resolve it through the normal targeted artifact edits and human-review loop.
+- Mark it `status: addressed` ONLY after the corresponding resolution is applied and approved. If any
+  part remains unresolved, leave it `new`. Writing edits without approval is not resolution.
+- If resolution spans agents (for example, spec amendment followed by decompose revalidation), pass
+  the same path forward and let the agent completing the final approval mark it addressed.
+- Approval must not complete while relevant implementation-origin feedback remains `new`.
+
 ## Submission invariants
 
 - Human review always targets the exact current on-disk artifact. Never submit first and persist a
