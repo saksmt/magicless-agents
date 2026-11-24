@@ -68,7 +68,8 @@ planning-level material it doesn't need:
   decomposition itself moved.
 - Remediation steps (fixing committed work invalidated by an architecture change) are
   appended to the index as NEW rows with their own `depends_on` — committed rows are never
-  rewritten.
+  rewritten. Decompose owns BOTH the remediation step file and its index row; the execution
+  coordinator verifies them but never appends the row itself.
 - Diagrams: rare, one per file max, in `decomposition/assets/`, mermaid/plantuml.
 
 ## Specification depth

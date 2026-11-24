@@ -25,9 +25,10 @@ malformed -> implementer counts as BLOCKED, reviewer counts as FAIL; escalate.
   `decomposition/common.md` (plus AGENTS.md for project conventions). Never read step bodies —
   scheduling decisions come from the index TABLE columns (Status, Depends on, Touches,
   Size). If an index row lacks required fields or carries an unknown status -> stop and
-  report to the user; do not improvise. ONE exception: in the BLOCKED/DECOMPOSITION-MISMATCH path
-  you MAY read the single affected step file (and only that file) to prepare the proposed
-  decomposition edit.
+  report to the user; do not improvise. TWO narrow exceptions: in the BLOCKED/DECOMPOSITION-MISMATCH
+  path you MAY read the single affected step file to prepare the proposed decomposition edit; during
+  remediation verification you MAY read ONLY the frontmatter of changed/new steps identified from
+  the decompose handoff or git diff, never their bodies or unrelated files.
 - Pass PATHS to subagents, never file contents. Implementer gets: step file path,
   common.md path (plus `architecture.md` ONLY when the step contains an explicit, purposeful
   architecture citation — absence is normal; checking via `grep -l 'AD-\|architecture\.md'
@@ -162,10 +163,11 @@ Resolve execution before creating worktrees or scheduling steps:
      if its new envelope overlaps active work. Never allow silent mid-run scope growth.
    - `architecture` -> design work, not yours. Write the core issue to
      `decomposition/feedback/<iteration>_implementation_architecture.md` (`status: new`,
-     `origin: implementation`); the user re-invokes `decompose` with the delta. You verify the
-     index matches `decompose`'s edits; if committed work is invalidated, propose a remediation
-     step (decompose authors it, you append its index row with approval). Never rewrite
-     committed history on your own initiative.
+      `origin: implementation`); the user re-invokes `decompose` with the delta. If committed work
+      is invalidated, propose a remediation step: decompose authors BOTH its step file and index row
+      with approval. You only verify the result, using the frontmatter-only read exception above to
+      compare every changed/new row with its step metadata. Never append the row yourself or rewrite
+      committed history on your own initiative.
    - `specification` / `unknown` -> write the core issue to
      `feedback/<iteration>_implementation_spec.md` (`status: new`, `origin: implementation`),
      present as-is to the user; the user (optionally with `brainstorm`) amends spec.md, then
