@@ -23,6 +23,13 @@ Conditional procedure: applies ONLY when execution is `sequential-worktrees` or
 
 ## Rules
 
+- MAIN-tree cleanliness is a hard precondition. Before every worktree creation,
+  `git status --porcelain` in the main tree must be empty. If dirty, create nothing and offer:
+  proceed as `sequential-main` with the main-tree baseline, commit first using normal checks and
+  explicit commit/message approval, or revert/discard after showing exactly what will be discarded
+  and receiving explicit confirmation. Proceed only once status is empty. Kept-change baselines apply
+  only to `sequential-main` and are never passed to worktree reviewers. Implementation edits inside
+  the worktree are normal and are not covered.
 - Create the worktree on a temp branch forked from the CURRENT working-branch HEAD for sequential
   execution — it must contain all previously committed steps, or dependent steps build on a tree
   missing their dependency. Parallel steps fork from the same base.

@@ -37,7 +37,8 @@ malformed -> implementer counts as BLOCKED, reviewer counts as FAIL; escalate.
   or `<step-id>_spec_*`; exclude commit-message-only `_message_` files). Reviewer gets: step file
   path, common.md path (plus `architecture.md` ONLY under the same explicit-citation rule and grep
   check), worktree path (if any), the SAME applicable code/design feedback paths, baseline file
-  list (if the session started with kept changes), approved suppressions (if any), implementer report. The REVIEWER computes the changed-file set
+  list (SEQUENTIAL-MAIN ONLY, when the session started with kept changes; worktree runs start clean
+  and get no carried baseline), approved suppressions (if any), implementer report. The REVIEWER computes the changed-file set
   from git itself (nothing commits mid-step — only you commit, and only after review).
   You never derive or relay step-change file lists, and the implementer's FILES-CHANGED
   is informational only.
@@ -82,18 +83,9 @@ Resolve execution before creating worktrees or scheduling steps:
    same priority/conflict rules. If absent, offer a custom parent path and `spec-local`, recommend
    based on hygiene/isolation, and persist the confirmed choice. Custom relative paths resolve against
    the main repository root. `sequential-main` does not resolve a worktree root.
-5. Expand and validate the per-step destination before creation:
-   - Custom: `<custom-root>/step-<step-id>-<slug>`; root must be outside the main tree and `.git`.
-   - `spec-local`: `<spec-root>/<spec-id>_<slug>/worktrees/step-<step-id>-<slug>`; allowed inside the
-     main tree ONLY when `git check-ignore` confirms the destination is ignored. Otherwise ask the
-     user to configure an ignore rule or choose a custom root; nested worktrees must never appear in
-     main-tree or reviewer changesets.
-   - Reject `/` and destinations containing unrelated work. Create an approved missing parent, but
-     never overwrite or silently clean an unrelated destination.
-
-Derive `step-<step-id>-<slug>` from the approved step filename (without reading its body) and use it
-for the temporary branch and worktree directory basename. The location never enters branch or commit
-names, and names contain no session/round/spec-root text.
+5. For either worktree mode, load `magicless-worktree-lifecycle` and follow its location expansion,
+   ignore checks, destination validation, descriptive naming, and MAIN-tree cleanliness guard before
+   creating any worktree. `sequential-main` does not load the skill or resolve a worktree root.
 
 ## Suppression approval on failure
 
@@ -129,11 +121,10 @@ names, and names contain no session/round/spec-root text.
      subsequent rounds on the full `implementer`. Escalation is sticky and resets the step's
      retry budget (point 6). Note it in the progress report.
 2. Execution mode: for `sequential-main`, use no per-step worktrees and never run implementers
-   concurrently. For `sequential-worktrees`, load `magicless-worktree-lifecycle`, create one named
-   worktree per step, and finish/merge each step before starting the next. For
-   `parallel-worktrees`, load the same skill and run concurrently only when dependency and disjoint
-   `touches` checks pass; if no eligible parallel group exists, proceed sequentially in worktrees
-   without asking for a new mode.
+   concurrently. For `sequential-worktrees`, create one named worktree per step and finish/merge each
+   step before starting the next. For `parallel-worktrees`, use one named worktree per step and run
+   concurrently only when dependency and disjoint `touches` checks pass; if no eligible parallel
+   group exists, proceed sequentially in worktrees without asking for a new mode.
 3. Spawn the `implementer` subagent.
 4. On return: verify changes exist (`git status --porcelain` / diff against HEAD).
    DONE/DONE-WITH-DEVIATIONS with an EMPTY diff -> treat as a FALSE report: re-spawn once,
