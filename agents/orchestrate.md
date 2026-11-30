@@ -71,7 +71,8 @@ commit message rules, ignored-artifact hygiene. These are obligations, not refer
 Resolve execution before creating worktrees or scheduling steps:
 
 1. Read `execution` from project instructions and `index.md`. A direct user choice for this run takes
-   priority; conflicting explicit project/index values require clarification. A valid selection needs
+   priority and resolves any project/index conflict without another prompt. Absent a direct user choice
+   for this run, conflicting explicit project/index values require clarification. A valid selection needs
    no prompt. If project instructions supply it while the index is `null`, record it before scheduling.
 2. If no mode is selected, offer `sequential-main`, `sequential-worktrees`, and `parallel-worktrees`
    with a graph/touches-aware recommendation: sequential-main for dependency-heavy/overlapping work,
@@ -81,9 +82,11 @@ Resolve execution before creating worktrees or scheduling steps:
    fresh orchestrator sessions. An explicit later user change updates the index. Selection changes are
    coordination metadata, not architecture/Step Amendments.
 4. For either worktree mode, resolve `worktree_root` from project instructions and the index with the
-   same priority/conflict rules. If absent, offer a custom parent path and `spec-local`, recommend
-   based on hygiene/isolation, and persist the confirmed choice. Custom relative paths resolve against
-   the main repository root. `sequential-main` does not resolve a worktree root.
+   same precedence: a direct user choice for this run resolves conflicts without another prompt; absent
+   one, conflicting explicit project/index values require clarification. If `worktree_root` is absent,
+   offer a custom parent path and `spec-local`, recommend based on hygiene/isolation, and persist the
+   confirmed choice. Custom relative paths resolve against the main repository root. `sequential-main`
+   does not resolve a worktree root.
 5. For either worktree mode, load `magicless-worktree-lifecycle` and follow its location expansion,
    ignore checks, destination validation, descriptive naming, and MAIN-tree cleanliness guard before
    creating any worktree. `sequential-main` does not load the skill or resolve a worktree root.
