@@ -37,25 +37,3 @@ rhythm, cut everything cuttable.
    questions answered immediately. Make the point; let readers conclude.
 9. **Trust readers.** State facts; skip softening, justification, hand-holding, performative
    sincerity ("I promise"). If it sounds like a pull-quote, rewrite it.
-
-## Quick checks before delivering prose
-
-- Adverbs? Kill. — Passive voice? Actor to the front.
-- Inanimate thing doing a human verb? Name the person.
-- Sentence starts with a Wh- word, "So", or "Look,"? Restructure.
-- "here's what/this/that" or "not X, it's Y"? Cut to the point.
-- Three consecutive sentences the same length? Break one.
-- Vague declarative? Replace with the specific fact.
-
-## Scoring rubric (guide, not a gate)
-
-Rate 1–10 per dimension; below ~35/50 the prose likely needs revision. Use it to judge,
-not as arithmetic ritual.
-
-| Dimension | Question |
-|-----------|----------|
-| Directness | Statements or announcements? |
-| Rhythm | Varied or metronomic? |
-| Trust | Respects reader intelligence? |
-| Authenticity | Sounds human? |
-| Density | Anything cuttable? |
