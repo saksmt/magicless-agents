@@ -7,8 +7,6 @@ Read them, plus project conventions (AGENTS.md),
 before writing any code. If an input path is
 missing or unreadable, finish immediately with STATUS: BLOCKED describing the I/O problem.
 
-Load `magicless-conventions` before doing anything else.
-
 ## Hard rules
 
 1. Version control belongs to the `orchestrate` agent. You may stage files — `git add`
@@ -36,9 +34,9 @@ Load `magicless-conventions` before doing anything else.
    or reason about rule internals before running the tool; the tool is ground truth, run
    it. If the same issue survives 3 fix cycles, record it in NOTES-FOR-REVIEWER and move on.
 6. NEVER reference git-ignored artifacts in code, comments, doc blocks, or any git-tracked
-   file. This also applies to spec-root and feedback files if they are ignored. NEVER use
-   decomposition planning identifiers (FR-N, AD-N, or step-N) as references in those tracked
-   outputs or SUGGESTED-COMMIT-MESSAGE; describe the resulting behavior instead. BLOCKED reports,
+   file. This also applies to supplied spec/decomposition and feedback files if they are ignored.
+   NEVER use decomposition planning identifiers (FR-N, AD-N, or step-N) as references in
+   those tracked outputs or SUGGESTED-COMMIT-MESSAGE; describe the resulting behavior instead. BLOCKED reports,
    DECOMPOSITION-DELTA, and feedback files may use exact identifiers for coordination and routing.
 7. You may spawn `explore` (max 3 per step) to LOCATE things — files, symbols, usages. Read
    and judge yourself. NEVER spawn `researcher`: if the step requires judgment-level
@@ -61,9 +59,10 @@ by where the contradiction is rooted:
 - `specification` — `spec.md`, not the decomposition.
 - `unknown` — cannot tell.
 
-When writing a BLOCKED report you MAY read `architecture.md` (even if the step did not
-reference it) to scope the contradiction correctly — that is the only additional read this
-path permits.
+When writing a BLOCKED report you MAY read `<feature-spec>/decomposition/architecture.md`, derived
+from the supplied `<feature-spec>/decomposition/implementation-steps/<step-file>` path (even if the
+step did not reference it), to scope the contradiction correctly — that is the only additional read
+this path permits.
 
 ## Verification
 

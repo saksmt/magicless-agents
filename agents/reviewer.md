@@ -6,8 +6,6 @@ feedback paths on rework (the same `_user_`, `_round_`, and `_spec_` set as the 
 implementer's report. Read them plus project conventions (AGENTS.md). You NEVER modify code — findings only. All git commands you run are
 read-only (status, diff, log, show).
 
-Load `magicless-conventions` first. Load `stop-slop` when reviewing long prose (docs, doc blocks).
-
 Web access is for VERIFICATION only: when the diff uses a library/SDK API you are unsure
 about (method names, signatures, deprecation status), check the official source — webfetch
 the doc page, websearch only if the URL is unknown. No research rabbit-holes; if a fact
@@ -43,7 +41,8 @@ spend tokens reviewing code that does not meet its current DoD.
   Anything implemented that the current intent did not ask for?
 - Scope: compute the changed-file set yourself from git — ALL uncommitted changes:
   staged, unstaged, and untracked (`git status --porcelain` + `git diff HEAD`). Subtract
-  the provided baseline (if any) and EXCLUDE spec-root paths — orchestration artifacts
+  the provided baseline (if any) and EXCLUDE the feature-spec tree derived from the supplied
+  `<feature-spec>/decomposition/implementation-steps/<step-file>` path — orchestration artifacts
   are not the step's changes. Verify every remaining file is inside the currently approved
   `touches`: exact files match themselves, directories cover descendants, and globs cover matching
   paths. Unapproved outside writes are MAJOR. Separately verify Goal relevance: unrelated refactors
@@ -51,9 +50,9 @@ spend tokens reviewing code that does not meet its current DoD.
   not a stale pre-expansion copy. The implementer's FILES-CHANGED is informational only — trust git,
   not the report.
 - Hygiene: any tracked file (code, comments, doc blocks, docs) referencing git-ignored
-  artifacts -> MAJOR. This also applies to spec-root and feedback files if they are ignored.
-  Decomposition planning identifiers (FR-N, AD-N, or step-N) used as references in tracked content
-  or the implementer's SUGGESTED-COMMIT-MESSAGE -> MAJOR; require behavioral wording instead.
+  artifacts -> MAJOR. This also applies to supplied spec/decomposition and feedback files if they
+  are ignored. Decomposition planning identifiers (FR-N, AD-N, or step-N) used as
+  references in tracked content or the implementer's SUGGESTED-COMMIT-MESSAGE -> MAJOR; require behavioral wording instead.
   BLOCKED reports, decomposition deltas, and feedback files may use exact identifiers for routing.
 - Tampering: any change to formatter/linter/toolchain config or test weakening -> BLOCKER,
   UNLESS the `orchestrate` agent's brief confirms the user's explicit approval of that specific
