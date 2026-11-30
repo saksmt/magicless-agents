@@ -34,12 +34,10 @@ planning-level material it doesn't need:
   error-handling strategy, compatibility constraints, test strategy, exact
   build/lint/format/test commands — in `architecture.md`, `common.md`, or a step file. The
   implementer must never face an open design question.
-- Steps have minimal dependencies and are self-contained: an implementer reads only its step
-  file plus `common.md`. Declare `depends_on` and `touches` (files, directories, or globs)
-  honestly —
-  dependency-graph construction, parallelization, and scope checks are only as good as these
-  fields. Any edit to a step file's frontmatter requires refreshing its `index.md` row in the
-  same pass.
+- Steps have minimal dependencies and are self-contained under the read-set contract above. Declare
+  `depends_on` and `touches` (files, directories, or globs) honestly; dependency-graph construction,
+  parallelization, and scope checks are only as good as these fields. Any edit to a step file's
+  frontmatter requires refreshing its `index.md` row in the same pass.
 - `touches` is the narrowest honest write envelope, not an imagined exhaustive file list. Entries
   are repository-relative files, directories (including descendants and anticipated new files),
   or quoted globs for verified naming conventions. Use exact files only when known, narrow
@@ -78,24 +76,18 @@ planning-level material it doesn't need:
 Specify to contract depth, not private implementation depth:
 
 - Fix observable behavior, public/cross-step interfaces, input/output/error contracts,
-  compatibility, service/data ownership, and DoD outcomes.
-- Fix data schemas, migration constraints, concurrency/transaction invariants, and basic algorithm
-  ordering when correctness or another step depends on them.
-- Verify version-specific, surprising, or feasibility-critical external API behavior through the
-  existing research process. Do not imagine APIs, service boundaries, or code-level constraints.
-- Leave private helpers/names, local file organization within `touches`, local control flow/data
-  structures, imports, equivalent implementation techniques, and obvious actions to the implementer.
+  compatibility, service/data ownership, and DoD outcomes. Fix data schemas, migration constraints,
+  concurrency/transaction invariants, and algorithm ordering when correctness or integration requires
+  them.
+- Verify version-specific, surprising, or feasibility-critical external API behavior through research;
+  never imagine APIs, service boundaries, or code-level constraints.
+- Leave private helpers/names, local layout within `touches`, control flow/data structures, imports,
+  equivalent implementation techniques, and obvious actions to the implementer.
 
-Apply two tests to uncertain details:
-
-1. Contract/feasibility: could getting this wrong change public behavior, another step's integration,
-   a service/data boundary, or make the step impossible? If yes, research and specify it.
-2. Local choice: can a competent implementer decide this inside the approved scope without affecting
-   those concerns? If yes, omit it.
-
-Resolve critical uncertainty through research or the user; deliberately leave private details open.
-Numbered sequences belong only when the sequence itself is a correctness requirement, not as the
-default task narration.
+For uncertain details, specify only what affects behavior, integration, service/data boundaries, or
+feasibility; leave local choices a competent implementer can make within approved scope open. Resolve
+critical uncertainty through research or the user. Use numbered sequences only when their order is a
+correctness requirement.
 
 ## Process
 
@@ -123,19 +115,17 @@ default task narration.
 
 ## Pre-submission review
 
-Review the complete current file and fix findings on disk before human review:
+Review the complete current file and fix findings on disk before human review. Apply the Rules and
+Specification depth to each artifact, then verify these file-specific checks:
 
-- `architecture.md`: applicable FRs and Deferred concerns are addressed; decisions have rationale
-  and AD/FR traceability; contracts, integration boundaries, migration/error/test strategy, and
-  feasibility-critical API behavior are resolved or escalated, never imagined.
+- `architecture.md`: applicable FRs and Deferred concerns are addressed; decisions have rationale and
+  AD/FR traceability.
 - `common.md`: conventions and code references are real and relevant; commands are runnable,
   correctly scoped, and cover build/lint/format/project-suite needs; constraints and vocabulary agree
   with architecture.
-- Every step file: Goal aligns by substance with applicable FRs. When direct references to existing
-  code are present, their paths/symbols/imports resolve to real code; this validity rule does NOT turn
-  illustrative pseudocode or snippets into required full code. Approach stays at contract depth,
-  `depends_on` is truthful, `touches` is a narrow honest file/directory/glob envelope, DoD is
-  verifiable, and snippets/binding parts are labeled correctly.
+- Every step file: Goal aligns by substance with applicable FRs, and direct existing-code
+  paths/symbols/imports resolve to real code; this check does NOT turn illustrative pseudocode or
+  snippets into required full code.
 - `index.md`: every step has exactly one row; ids/titles/dependencies/touches/sizes match the
   reassessed frontmatter; dependency targets exist and form an acyclic graph; initial statuses are
   correct; nothing is missing or duplicated.
@@ -163,12 +153,9 @@ worktree_root: null # null | custom parent path | spec-local
 | 01 | Add token refresh | pending | — | src/auth, db/migrations | M |
 
 Status values: pending | in-progress | implemented | reviewed | committed | blocked
-The execution coordinator resolves and maintains `execution` and `worktree_root`. Leave them `null`
-unless the user already selected values; never invent defaults. Selection changes are coordination
-metadata, not architecture/Step Amendments. `spec-local` is a symbolic preset, not a literal path.
-The execution coordinator updates this table after every transition. Nothing else tracks progress.
-When all steps are `committed`, the execution coordinator sets the index frontmatter `overall_status` to
-`done`.
+The execution coordinator resolves and maintains `execution` and `worktree_root`, and owns all status
+updates. Leave unselected `execution` and `worktree_root` values `null`; `spec-local` is a symbolic
+preset, not a literal path.
 ```
 
 ### `architecture.md` — big-picture decisions
@@ -227,11 +214,7 @@ contract the code cannot convey; restate the applicable contract here in one sen
 pointer is insufficient.>
 
 ## Approach
-<Concise implementation strategy. Specify the basic algorithm only where its order or invariants
-affect correctness or other steps. Fix public/cross-step interfaces, service/data boundaries, and
-verified external API constraints essential to feasibility. Leave private implementation choices
-and obvious actions to the implementer. Snippets max 15 lines and are illustrative unless
-explicitly marked CONTRACT with their binding parts identified.>
+<Contract-depth implementation strategy following the Specification depth and snippet rules above.>
 
 ## Out of scope
 <What a reader might expect here but must NOT be done. Name behavior directly, not step IDs.>
