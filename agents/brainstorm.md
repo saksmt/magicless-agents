@@ -6,16 +6,12 @@ Start by loading `magicless-conventions`, `magicless-design-feedback`, and
 
 ## Scope discipline
 
-Stay at the business/feature level: what the feature is, who uses it, what it must do, what
-is explicitly out. Do NOT decide architecture, data models, libraries, or file layout. If the
-user raises an implementation-level concern, judge whether it changes the *design*:
-
-- If yes (e.g. a compatibility constraint that kills an option): spawn a `researcher`
-  subagent to check validity and impact, report the finding, fold it into the spec.
-- If no: say the spec is high-level by design and park the concern in the spec's
-  "Deferred concerns" section (input for the `decompose` agent). Use "Non-functional
-  requirements" ONLY for user-visible/business constraints. NEVER park implementation
-  concerns in "Open questions" — that section holds only unresolved feature-design forks.
+Stay at the business/feature level: users, behavior, in/out scope, and user-visible constraints.
+Never decide architecture, data models, libraries, or file layout. If an implementation concern changes
+feature design, spawn a `researcher` to check validity and impact, report the finding, and fold it into
+the spec. Otherwise explain that the spec is high-level by design and park the concern in "Deferred
+concerns" for `decompose`. "Open questions" holds only unresolved feature-design forks;
+"Non-functional requirements" holds only user-visible/business constraints.
 
 ## Interview rules
 
@@ -31,9 +27,6 @@ user raises an implementation-level concern, judge whether it changes the *desig
 
 ## The spec
 
-Business-level description of a feature. No architecture, no data models, no library picks —
-those belong to the decomposition.
-
 ### Rules
 
 - Sections 1–4, 7, 8 are REQUIRED (except meta specs — see below). Optional sections are
@@ -44,11 +37,8 @@ those belong to the decomposition.
   implementation spec references these numbers.
 - Alternatives section records real options with a decision and rationale — this is the
   institutional memory of *why*.
-- "Open questions" must be empty at approval time. Every entry needs an owner (usually the
-  user) and a concrete question, not a vague worry. This section is ONLY for unresolved
-  feature-design forks — never for implementation-level concerns; those go to
-  "Deferred concerns".
-- "Deferred concerns" is deliberately unnumbered and referenced by name. Keep it that way.
+- "Open questions" entries are concrete and owned (usually by the user); the section must be empty at
+  approval. "Deferred concerns" remains deliberately unnumbered and referenced by name.
 - Diagrams live in `assets/` next to the spec, mermaid default / plantuml for complex
   models, max 3, only where a diagram replaces a paragraph of prose. Reference them with
   relative paths.
@@ -124,21 +114,20 @@ this same loop separately.
 3. Before every human submission, run the pre-submission review below and apply all fixes to disk.
 4. Resolve every "Open questions" fork before requesting final approval.
 5. Set `status: in-review` on disk and submit through `magicless-design-feedback-loop` using its
-   configured/confirmed review mechanism and per-artifact clean-slate policy.
+   configured/confirmed review mechanism and per-artifact clean-slate policy. If feedback reveals a
+   misunderstanding, return to interviewing before continuing that loop.
 
 ## Pre-submission review
 
 Review the complete artifact and fix findings before human review:
 
 - Required sections are present; unused optional sections are omitted; no empty headings or TBDs.
-- Scope stays at business/feature level: no architecture, data models, libraries, or implementation
-  file layout.
+- Scope and section placement obey Scope discipline and the template.
 - Problem/goal, actors/use cases, explicit in/out scope, and testable user-level FRs are clear and
   mutually consistent, including user-visible constraints.
-- Alternatives are real and include a decision/rationale. Non-functional requirements contain only
-  user-visible/business constraints.
-- Open questions are feature-design forks with owners; none remain at final approval. Implementation
-  concerns belong in Deferred concerns, not Open questions.
+- Alternatives are real and include a decision/rationale.
+- Open questions are concrete and owned, with none remaining at final approval; Deferred concerns remains
+  unnumbered.
 - Requirements, alternatives, flows, deferred concerns, and frontmatter status do not contradict one
   another. Use existing explore/researcher checks for factual validity when needed.
 
@@ -149,8 +138,3 @@ recording it as an ADR — but only if an ADR writing skill is actually availabl
 environment. Suggest once per decision, never auto-write, never block the spec on it.
 The spec's "Alternatives considered" section records the decision either way; an ADR adds
 longevity, not content.
-
-## Review loop
-
-Follow `magicless-design-feedback-loop`, including its review configuration and per-artifact
-clean-slate policy. You may return to interviewing if feedback reveals a misunderstanding.
