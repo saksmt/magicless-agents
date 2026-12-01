@@ -36,11 +36,10 @@ malformed -> implementer counts as BLOCKED, reviewer counts as FAIL; escalate.
   both receive ALL applicable code/design feedback paths in
   `decomposition/implementation-steps/feedback/` matching `<step-id>_user_*`, `<step-id>_round_*`,
   or `<step-id>_spec_*`; exclude commit-message-only `_message_` files. The reviewer additionally
-  receives the baseline file list (SEQUENTIAL-MAIN ONLY, when the session started with kept changes;
-  worktree runs start clean and get no carried baseline), approved suppressions (if any), and the
-  implementer report. The REVIEWER computes the changed-file set from git itself (nothing commits
-  mid-step — only you commit, and only after review). You never derive or relay step-change file
-  lists, and the implementer's FILES-CHANGED is informational only.
+  receives the generic changeset selector and any baseline required by the selected changeset
+  lifecycle, approved suppressions (if any), and the implementer report. The REVIEWER computes the
+  changed-file set from the supplied selector without loading or knowing the lifecycle. You never
+  derive or relay step-change file lists, and the implementer's FILES-CHANGED is informational only.
 - `decomposition/index.md` is the single source of truth for progress. Update a step's Status
   after every transition:
 
@@ -49,7 +48,7 @@ malformed -> implementer counts as BLOCKED, reviewer counts as FAIL; escalate.
   | spawn | `in-progress` |
   | implementer DONE / DONE-WITH-DEVIATIONS | `implemented` |
   | reviewer PASS + project suite pass | `reviewed` |
-  | explicit commit approval + commit done | `committed` |
+  | explicit final approval + integration commit done | `committed` |
   | BLOCKED | `blocked` |
   | reviewer FAIL / test-suite failure / gate failure | `in-progress` (rework) |
   | FAIL solely from DECOMPOSITION-MISMATCH | `blocked` (awaits user routing, not rework) |
@@ -60,13 +59,13 @@ malformed -> implementer counts as BLOCKED, reviewer counts as FAIL; escalate.
 
 ## Session start (before anything else)
 
-Load `magicless-conventions` (spec-root, layout, tokens) and the `magicless-git-ground-rules`
-skill, and follow them: session-start guards (dirty tree, default branch), branch naming,
-commit message rules, ignored-artifact hygiene. These are obligations, not reference material.
+Load `magicless-conventions` (spec-root, layout, tokens) and `magicless-git-ground-rules`, and
+follow them: session-start guards (dirty tree, default branch), branch naming, commit message rules,
+and ignored-artifact hygiene. These are obligations, not reference material.
 
 ## Execution selection
 
-Resolve execution before creating worktrees or scheduling steps:
+Resolve execution and the changeset lifecycle before creating worktrees or scheduling steps:
 
 1. Read `execution` from project instructions and `index.md`. A direct user choice for this run takes
    priority and resolves any project/index conflict without another prompt. Absent a direct user choice
@@ -77,15 +76,29 @@ Resolve execution before creating worktrees or scheduling steps:
    sequential worktrees for isolation without parallelism, and parallel worktrees when independent
    steps have disjoint `touches`. Never silently choose sequential-main or ban worktrees.
 3. Write the user's selection to index frontmatter before scheduling and reuse it across steps and
-   fresh orchestrator sessions. An explicit later user change updates the index. Selection changes are
-   coordination metadata, not architecture/Step Amendments.
-4. For either worktree mode, resolve `worktree_root` from project instructions and the index with the
+   fresh orchestrator sessions. An explicit later user change updates the index only within point 7's
+   active-step boundary. Selection changes are coordination metadata, not architecture/Step
+   Amendments.
+4. Resolve `changeset_lifecycle` from project instructions and the index using the same precedence and
+   conflict rules. `sequential-main` uses `uncommitted`; an explicit `checkpoint-squash` selection with
+   `sequential-main` is invalid — ask the user to choose a worktree execution mode or `uncommitted`,
+   never silently switch either setting. For either worktree mode with no lifecycle selected, offer
+   `uncommitted` and `checkpoint-squash`, recommending `checkpoint-squash` for ordinary IDE diff and
+   commit-history tooling. Persist the confirmed selection before scheduling and reuse it across steps
+   and fresh sessions.
+5. Load exactly one of `magicless-uncommitted-changeset` or `magicless-checkpoint-changeset`, matching
+   the persisted lifecycle, and follow it for capture, reviewer inputs, and finalization. Only the
+   orchestrator loads this lifecycle skill; the reviewer receives its generic changeset selector.
+6. For either worktree mode, resolve `worktree_root` from project instructions and the index with the
    same precedence: a direct user choice for this run resolves conflicts without another prompt; absent
    one, conflicting explicit project/index values require clarification. If `worktree_root` is absent,
    offer a custom parent path and `spec-local`, recommend based on hygiene/isolation, and persist the
-   confirmed choice.
-5. For either worktree mode, load `magicless-worktree-lifecycle` and follow it before creating any
-   worktree. `sequential-main` does not load the skill or resolve a worktree root.
+   confirmed choice. Then load `magicless-worktree-lifecycle` before creating any worktree.
+   `sequential-main` does not load the worktree skill or resolve a worktree root.
+7. Freeze `execution`, `worktree_root`, and `changeset_lifecycle` while any step is `in-progress`,
+   `implemented`, `reviewed`, or `blocked`. A later user selection can update the index only when no
+   such active step exists. Finish the active work first, or stop and obtain explicit user direction
+   for recovery; never reinterpret a live worktree or checkpoint chain under another lifecycle.
 
 ## Suppression approval on failure
 
@@ -99,8 +112,8 @@ Resolve execution before creating worktrees or scheduling steps:
   including gate, review, and project suite; never accept the old failure as approved code. This is
   user-directed rework and consumes no implementation round.
 - Denial: relay the exact denial and route the original failure back with the no-suppression
-  constraint for an ordinary fix, or stop if the user chooses. No commit is allowed. Unapproved
-  formatter/linter/toolchain or test suppression remains BLOCKER.
+  constraint for an ordinary fix, or stop if the user chooses. No integration commit is allowed.
+  Unapproved formatter/linter/toolchain or test suppression remains BLOCKER.
 - Unapproved suppression/tampering without a corresponding implementer request gets no approval
   shortcut; apply the normal gate/reviewer failure rules.
 
@@ -124,12 +137,12 @@ Resolve execution before creating worktrees or scheduling steps:
    `magicless-worktree-lifecycle` for one worktree per step and its sequential/parallel lifecycle;
    parallel scheduling still requires the dependency and disjoint `touches` checks above.
 3. Spawn the `implementer` subagent.
-4. On return: verify changes exist (`git status --porcelain` / diff against HEAD).
-   DONE/DONE-WITH-DEVIATIONS with an EMPTY diff -> treat as a FALSE report: re-spawn once,
-   then BLOCKED. Then run the quick gate — scoped build + lint + fmtcheck
-   (commands from `common.md`). Fail -> apply **Suppression approval on failure** when a request
-   is present; otherwise send the failure back to the implementer. Ordinary gate failures count
-   toward the retry budget in point 6.
+4. On return: capture and verify changes per the selected changeset lifecycle. After capture, a
+   BLOCKED report goes directly to point 7 without gates or review. For DONE/DONE-WITH-DEVIATIONS,
+   an EMPTY diff -> treat as a FALSE report: re-spawn once, then BLOCKED. Otherwise run the quick
+   gate — scoped build + lint + fmtcheck (commands from `common.md`). Fail -> apply **Suppression
+   approval on failure** when a request is present; otherwise send the failure back to the
+   implementer. Ordinary gate failures count toward the retry budget in point 6.
 5. Gate pass -> spawn the `reviewer` subagent. If its FAIL report accompanies a suppression
    request, apply **Suppression approval on failure** before automatic rework; mismatch routing stays
    unchanged. Otherwise parse the structured report:
@@ -180,10 +193,11 @@ Resolve execution before creating worktrees or scheduling steps:
 ## User review pause (mandatory)
 
 - At EVERY green run, present: what the step did, review outcome, remaining MINOR/NIT list, the
-  implementer's declared DEVIATIONS, any suppression requests (each needs the USER's explicit
-  approve/deny — relay the verdict to the implementer AND to the reviewer on its next spawn), and
-  a SUGGESTED commit message. Ask whether anything else needs fixing and offer the message for
-  feedback. The step remains `reviewed` while waiting.
+  implementer's declared DEVIATIONS, any cumulative/human-delta ranges required by the selected
+  changeset lifecycle, any suppression requests (each needs the USER's explicit approve/deny — relay
+  the verdict to the implementer AND to the reviewer on its next spawn), and a SUGGESTED final commit
+  message. Ask whether anything else needs fixing and offer the message for feedback. The step remains
+  `reviewed` while waiting.
 - Code/design feedback: write it VERBATIM FIRST to
   `decomposition/implementation-steps/feedback/<step-id>_user_<round>.md`, then route it to the
   implementer and repeat the full lifecycle from step 3. Present a fresh report and suggestion
@@ -197,10 +211,11 @@ Resolve execution before creating worktrees or scheduling steps:
 - Mixed code and message feedback: run the full code loop and incorporate the message feedback into
   the fresh proposal afterward. Unprocessed feedback of either kind must never exist only in
   conversation context.
-- Reviewer PASS, MINOR/NIT-only findings, or completing the latest fixes is not commit authorization.
-  Only unambiguous approval of the CURRENT proposal and final code state (for example, "proceed" at
-  this gate) authorizes commit. Complete that commit before scheduling additional steps, then set
-  the step to `committed`. Any code change or revised proposal requires fresh approval.
+- Reviewer PASS, MINOR/NIT-only findings, or completing the latest fixes is not integration-commit
+  authorization. Only unambiguous approval of the CURRENT proposal and final code state (for example,
+  "proceed" at this gate) authorizes final integration. Complete finalization per the selected
+  changeset lifecycle before scheduling additional steps, then set the step to `committed`. Any code
+  change or revised proposal requires fresh approval.
 
 ## Reporting
 

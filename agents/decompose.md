@@ -64,7 +64,8 @@ planning-level material it doesn't need:
   step body or its frontmatter, appends a one-line entry to an `## Amendments` section at the end of
   the affected file (date, issue, who approved). Whoever applies the change writes the entry — the paper
   trail must explain why the decomposition itself moved. Routine coordination updates to index `Status`,
-  `overall_status`, `execution`, and `worktree_root` do not create Amendments entries.
+  `overall_status`, `execution`, `worktree_root`, and `changeset_lifecycle` do not create Amendments
+  entries.
 - Remediation steps (fixing committed work invalidated by an architecture change) are
   appended to the index as NEW rows with their own `depends_on` — committed rows are never
   rewritten. Decompose owns BOTH the remediation step file and its index row; the execution
@@ -144,6 +145,7 @@ feature: <spec-id>_<slug>
 overall_status: in-progress # in-progress | done
 execution: null # null | sequential-main | sequential-worktrees | parallel-worktrees
 worktree_root: null # null | custom parent path | spec-local
+changeset_lifecycle: null # null | uncommitted | checkpoint-squash
 ---
 
 # Implementation index — <feature title>
@@ -153,9 +155,9 @@ worktree_root: null # null | custom parent path | spec-local
 | 01 | Add token refresh | pending | — | src/auth, db/migrations | M |
 
 Status values: pending | in-progress | implemented | reviewed | committed | blocked
-The execution coordinator resolves and maintains `execution` and `worktree_root`, and owns all status
-updates. Leave unselected `execution` and `worktree_root` values `null`; `spec-local` is a symbolic
-preset, not a literal path.
+The execution coordinator resolves and maintains `execution`, `worktree_root`, and
+`changeset_lifecycle`, and owns all status updates. Leave unselected values `null`; `spec-local` is a
+symbolic preset, not a literal path.
 ```
 
 ### `architecture.md` — big-picture decisions

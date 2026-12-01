@@ -60,6 +60,29 @@ Example:
 spec_root: .my-git-ignored-directory/for/specs
 ```
 
+### Changeset lifecycles
+
+The orchestrator persists `changeset_lifecycle` in the decomposition index. A project-level default
+may also be set in the target project's configuration:
+
+- `uncommitted` keeps the whole step uncommitted until final approval. It works with every execution
+  mode and preserves kept-change baselines in `sequential-main`.
+- `checkpoint-squash` is available with worktree execution. The orchestrator creates a disposable
+  local checkpoint after each non-empty implementer attempt, before gates and review. These commits
+  make ordinary IDE history and compare views usable; they are not approvals and are never pushed.
+
+At each green checkpoint review, the orchestrator supplies the cumulative step range and the range
+since the last user-presented checkpoint. After explicit approval of the final code and message,
+checkpoint mode integrates exactly one non-merge commit per step. Its message describes the final
+behavior only and contains no checkpoint messages, metadata, or review history.
+
+To select checkpoint mode as a project default, pair it with a worktree execution mode:
+
+```markdown
+execution: sequential-worktrees
+changeset_lifecycle: checkpoint-squash
+```
+
 The sections below have suggestions on which types of models to use and what permissions an 
 agent should be granted.
 
@@ -102,17 +125,19 @@ flowchart LR
 ```mermaid
 flowchart TD
    O["orchestrate"] -->|"spawn by size:<br/>S -> flash · M/L -> implementer"| I["implementer"]
-   I -->|"structured report"| G{"quick gate:<br/>build · lint · fmt"}
+   I -->|"uncommitted:<br/>structured report"| G{"quick gate:<br/>build · lint · fmt"}
+   I -->|"checkpoint-squash:<br/>structured report"| K["disposable local checkpoint"]
+   K --> G
    G -->|"fail"| I
-   G -->|"pass"| R["reviewer"]
+   G -->|"pass"| R["reviewer:<br/>full step changeset"]
    R -->|"FAIL: BLOCKER · MAJOR"| I
    R -->|"FAIL: DECOMPOSITION-MISMATCH"| U(("user"))
    R -->|"PASS"| T{"project test suite"}
    T -->|"fail"| I
-   T -->|"pass"| P{"user pause:<br/>report + proposed commit message"}
+   T -->|"pass"| P{"user pause:<br/>report + diff ranges + proposed final message"}
    P -->|"code feedback -> file"| I
    P -->|"message feedback: revise proposal"| P
-   P -->|"explicit commit approval"| C["commit"]
+   P -->|"explicit integration approval"| C["one final integration commit"]
    C -->|"next step"| O
    R -.->|"3 rounds, no convergence"| U
    I -.->|"BLOCKED + SCOPE"| U
