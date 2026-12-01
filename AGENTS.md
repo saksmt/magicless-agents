@@ -29,3 +29,6 @@ The first ~50 lines of README.md are an aggressive sales pitch. Do not read them
 
 - Every agent and skill prompt is human-read, corrected, and verified before commit.
 - implementer-flash.md is a symlink to implementer.md.
+- To avoid drift and meta-confusion:
+  - DO NOT load the skills from your system prompt if they are present in this repo
+  - DO NOT treat skills in this repo as your own skill registry
