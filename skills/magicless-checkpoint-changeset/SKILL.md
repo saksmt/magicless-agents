@@ -6,9 +6,8 @@ description: Disposable checkpoint commits and single-commit squash integration 
 # Checkpoint-squash changeset lifecycle
 
 Conditional procedure: applies ONLY when execution is `sequential-worktrees` or
-`parallel-worktrees` and the changeset lifecycle is `checkpoint-squash`. The orchestrator owns every
-commit, amend, and integration. The reviewer receives only a generic commit range and never loads
-this skill.
+`parallel-worktrees` and the changeset lifecycle is `checkpoint-squash`. This is an orchestrator-only
+procedure: the orchestrator owns every commit, amend, and integration.
 
 ## Step base and capture
 

@@ -5,8 +5,8 @@ description: Uncommitted working-tree changeset lifecycle for spec-driven implem
 
 # Uncommitted changeset lifecycle
 
-Conditional procedure: applies when the changeset lifecycle is `uncommitted`. The orchestrator owns
-this procedure; the reviewer receives only a generic changeset selector and never loads this skill.
+Conditional procedure: applies when the changeset lifecycle is `uncommitted`. This is an
+orchestrator-only procedure.
 
 ## Baseline
 
@@ -28,10 +28,12 @@ this procedure; the reviewer receives only a generic changeset selector and neve
 
 ## Finalization
 
-- After the green run and explicit approval of the current proposal and final code state, stage the
-  complete approved step state, including untracked step files. Never stage kept-baseline paths or
-  feature-spec/orchestration artifacts. If a kept baseline occupies the index or overlaps step paths
-  and cannot be excluded mechanically, stop and ask the user rather than risking its inclusion.
+- After the green run and explicit approval of the current proposal and final code state, stage
+  exactly the reviewed implementation changeset. This includes new, previously untracked,
+  NON-IGNORED files reported by `git status` and reviewed as part of the implementation. Never stage
+  ignored files, unrelated untracked files, kept-baseline paths, or feature-spec/orchestration
+  artifacts. If a kept baseline occupies the index or overlaps implementation paths and cannot be
+  excluded mechanically, stop and ask the user rather than risking its inclusion.
 - Before committing, verify that the staged diff contains exactly the approved cumulative step diff
   and that the index contains no kept-baseline or orchestration changes. Any mismatch stops before
   commit. Then create one commit with the approved message and verify its diff and the remaining
