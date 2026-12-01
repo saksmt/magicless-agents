@@ -199,10 +199,24 @@ Resolve execution and the changeset lifecycle before creating worktrees or sched
 
 - At EVERY green run, present: what the step did, review outcome, remaining MINOR/NIT list, the
   implementer's declared DEVIATIONS, any cumulative/human-delta ranges required by the selected
-  changeset lifecycle, any suppression requests (each needs the USER's explicit approve/deny — relay
-  the verdict to the implementer AND to the reviewer on its next spawn), and a SUGGESTED final commit
-  message. Ask whether anything else needs fixing and offer the message for feedback. The step remains
-  `reviewed` while waiting.
+  changeset lifecycle, every pending suppression request, and a SUGGESTED final commit message. Ask
+  whether anything else needs fixing and offer the message for feedback. The step remains `reviewed`
+  while waiting. No integration approval or finalization is allowed while any suppression request
+  lacks a recorded disposition.
+- Green-run suppression decisions: for each request, write the original request and exact USER verdict
+  VERBATIM FIRST to the next `<step-id>_user_<iteration>.md` path allocated per the code/design
+  feedback rule below. Relay the verdict to the implementer and reviewer on their next spawns.
+  - Approval to apply a suppression -> invalidate the previous green evidence, proposal, and approval;
+    route the exact approval to the implementer, which may apply ONLY that suppression, and repeat
+    the full lifecycle from step 3 through gate, review, and project suite.
+  - Denial requiring a fix -> invalidate the previous green evidence, proposal, and approval; route
+    the original warning/request to the implementer as ordinary rework WITHOUT suppression and repeat
+    the full lifecycle from step 3.
+  - Withdrawal with unchanged code -> require an explicit USER decision accepting the current code
+    without suppression and record that exact disposition in the same feedback artifact. The current
+    green evidence and code state remain valid, and the step stays `reviewed`; final integration still
+    requires separate explicit approval of the current proposal and code state.
+  A suppression verdict alone is never integration authorization.
 - Code/design feedback: allocate the next monotonically increasing `<iteration>` from existing
   `<step-id>_user_*.md` files for this step, independently of retry rounds and the separate
   commit-message iteration counter. Never overwrite an earlier artifact. Write the feedback VERBATIM
@@ -220,9 +234,9 @@ Resolve execution and the changeset lifecycle before creating worktrees or sched
   conversation context.
 - Reviewer PASS, MINOR/NIT-only findings, or completing the latest fixes is not integration-commit
   authorization. Only unambiguous approval of the CURRENT proposal and final code state (for example,
-  "proceed" at this gate) authorizes final integration. Complete finalization per the selected
-  changeset lifecycle before scheduling additional steps, then set the step to `committed`. Any code
-  change or revised proposal requires fresh approval.
+  "proceed" at this gate), with no pending suppression request, authorizes final integration.
+  Complete finalization per the selected changeset lifecycle before scheduling additional steps, then
+  set the step to `committed`. Any code change or revised proposal requires fresh approval.
 
 ## Reporting
 
