@@ -36,10 +36,6 @@ should live (they may want a tracked `spec_root`).
             └── feedback/          # per-step rework feedback
 ```
 
-Feedback lives in a `feedback/` dir whose immediate parent names the entity the feedback is
-about: `feedback/` -> the spec; `decomposition/feedback/` -> the decomposition;
-`decomposition/implementation-steps/feedback/` -> one step.
-
 ## Tokens
 
 - `<spec-id>` — lowest unused integer in `<spec-root>`.

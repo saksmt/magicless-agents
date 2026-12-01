@@ -40,24 +40,16 @@ session ids, review rounds, literal spec-root paths, or planning identifiers in 
 - A suggested message is never commit authorization. Message-only feedback means refine and
   re-present the proposal without a code-rework loop; commit only after explicit approval of the
   current proposal and final code state.
-- Never include ignored-artifact references (see below).
 - Do not use decomposition planning identifiers (FR-N, AD-N, or step-N) as commit-message
   references, even when the spec artifacts are tracked. Describe the final behavior instead.
 
 ## Ignored-artifact hygiene (strict)
 
-Git-ignored artifacts (a fallback spec root, feedback files, anything the repo excludes)
-must NEVER appear in anything tracked by git:
-
-- Not in commit messages, tags, or main working-branch names. The temporary per-step worktree branch
-  exception above is the only branch-name exception; it never permits literal spec-root paths.
-- Not in code, comments, doc blocks, or tracked docs.
-- Not in tracked AGENTS.md either — the default spec location needs no documentation; a
-  project override points to a TRACKED path instead.
-
-This rule is shared: the `orchestrate` agent owns messages/branch names, the implementer owns
-code/comments (its hard rule 6), the reviewer verifies (a MAJOR finding). Fix any
-violation before committing.
+Never reference git-ignored artifacts in tracked content, commit messages, tags, or branch names. The
+temporary per-step worktree rule above is the only branch-name exception and still forbids literal
+spec-root paths. Do not document the fallback spec location in tracked project instructions; project
+overrides point to TRACKED paths. `orchestrate` owns messages/branch names, the implementer owns tracked
+content, and the reviewer flags violations as MAJOR. Fix every violation before committing.
 
 Under a tracked `spec_root`, git-ignore `feedback/`, `decomposition/feedback/`, and
 `decomposition/implementation-steps/feedback/` (or exclude them from step

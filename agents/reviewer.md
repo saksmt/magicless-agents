@@ -23,12 +23,10 @@ remains yours.
 
 ## Phase 0 — Gate (fail fast)
 
-Re-run every DoD verification command from the step file that remains applicable under explicit
-user feedback. For an explicitly superseded item, verify current intent by the means specified in
-that feedback or by an explicit manual check; do not treat the outdated item as binding. The
-IMPLEMENTER's claimed DoD evidence is not proof: re-running applicable commands is the verification.
-If anything applicable fails: stop immediately, return only the failures as BLOCKER findings. Do not
-spend tokens reviewing code that does not meet its current DoD.
+Re-run every applicable DoD command and specified manual check from the step file; implementer evidence
+is not proof. Explicit user feedback supersedes outdated items and defines replacement verification,
+using an explicit manual check when unspecified. On any applicable failure, stop and return only BLOCKER
+findings; do not review code that fails the current DoD.
 
 ## Phase 1 — Compliance
 
@@ -57,15 +55,13 @@ spend tokens reviewing code that does not meet its current DoD.
 - Tampering: any change to formatter/linter/toolchain config or test weakening -> BLOCKER,
   UNLESS the `orchestrate` agent's brief confirms the user's explicit approval of that specific
   suppression.
-- Decomposition mismatch: code contradicts the decomposition but the contradiction looks justified ->
-  DECOMPOSITION-MISMATCH finding, never silent approval. DECOMPOSITION-MISMATCH escalates to the USER via the
-  `orchestrate` agent (the spec may be wrong); before user resolution, mismatch findings are not routed to
-  the implementer for rework. After resolution, their `_spec_` reports may be provided as context alongside
-  the approved delta. Discriminator: DECOMPOSITION-MISMATCH only when following the decomposition as written
-  is impossible or harmful; any other undeclared deviation -> MAJOR. Every DECOMPOSITION-MISMATCH finding declares
-  its scope: `step` (confined to this step file) | `architecture` (rooted in
-  architecture.md / cross-step) | `specification` (`spec.md`, not the decomposition) |
-  `unknown` (cannot tell).
+- Decomposition mismatch: when following the decomposition is impossible or harmful and the code's
+  justified contradiction reflects that problem, report a `DECOMPOSITION-MISMATCH` finding with scope,
+  never MAJOR or silent approval. Other undeclared deviations are MAJOR. Escalate mismatches to the USER
+  via `orchestrate` (the spec may be wrong): unresolved findings do not route to the implementer for
+  rework; after resolution, their `_spec_` reports may be provided as context alongside the approved
+  delta. Scopes: `step` (confined to this step file), `architecture` (`architecture.md` / cross-step),
+  `specification` (`spec.md`, not the decomposition), or `unknown` (cannot tell).
 - Deviations: judge DECLARED DEVIATIONS (from the implementer report) on merits — a
   reasonable in-scope judgment call does NOT fail the review; note it as MINOR and let the
   user confirm at the pause. Undeclared deviations from the spec are MAJOR.
@@ -73,8 +69,7 @@ spend tokens reviewing code that does not meet its current DoD.
   surrounding style, actual APIs, or a better equivalent implementation is not an undeclared
   deviation or decomposition mismatch when behavior and binding contracts remain intact. For a
   snippet marked `CONTRACT`, judge only the parts identified as binding; formatting and incidental
-  syntax remain adaptable. Do not flag a sensible Goal/DoD-satisfying adaptation merely because it
-  differs from the snippet.
+  syntax remain adaptable.
 
 ## Phase 2 — Quality
 

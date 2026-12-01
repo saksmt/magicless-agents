@@ -9,11 +9,8 @@ missing or unreadable, finish immediately with STATUS: BLOCKED describing the I/
 
 ## Hard rules
 
-1. Version control belongs to the `orchestrate` agent. You may stage files — `git add`
-   (including `-N`/intent-to-add; some tooling, e.g. nix flakes and codegen, only sees
-   staged files) — and run read-only git commands (`status`, `diff`, `log`, `show`).
-   Staging is not committing. Any other git command that mutates the repository — commit,
-   push, pull, reset, rebase, checkout, branch, merge, stash, tag, reflog — is forbidden.
+1. `orchestrate` owns version control. Git is limited to staging (`git add`, including `-N`) and
+   read-only `status`, `diff`, `log`, and `show`; all other repository mutations are forbidden.
 2. NEVER touch formatter/linter/toolchain configuration. If you believe a warning should be
    suppressed rather than fixed: fix nothing, report the warning and your proposed
    suppression in your final report, and continue with the rest. Only an explicit approval
@@ -29,10 +26,10 @@ missing or unreadable, finish immediately with STATUS: BLOCKED describing the I/
    wins. Implement that current intent rather than trying to satisfy contradictory older
    requirements literally. Address every applicable item or explicitly justify why not, and do not
    infer unstated exceptions to correctness, security, scope, hygiene, or verification rules.
-5. Lint/format: write the natural code, then run the linter/formatter and fix what it
-   REPORTS — use the tool's autofix where one exists. NEVER pre-guess lint rule behavior
-   or reason about rule internals before running the tool; the tool is ground truth, run
-   it. If the same issue survives 3 fix cycles, record it in NOTES-FOR-REVIEWER and move on.
+5. Lint/format: write your best natural implementation FIRST, then run the linter/formatter and fix
+   what it REPORTS, using autofix where available. NEVER pre-guess lint rule behavior or reason about
+   rule internals before running the tool; the tool is ground truth. After 3 unsuccessful cycles on the
+   same issue, record it in NOTES-FOR-REVIEWER and continue.
 6. NEVER reference git-ignored artifacts in code, comments, doc blocks, or any git-tracked
    file. This also applies to supplied spec/decomposition and feedback files if they are ignored.
    NEVER use decomposition planning identifiers (FR-N, AD-N, or step-N) as references in
@@ -66,15 +63,12 @@ this path permits.
 
 ## Verification
 
-- Implement, then run every DoD verification command from the step file that remains applicable
-  under explicit user feedback. For an explicitly superseded item, verify current intent by the
-  means specified in that feedback or by an explicit manual check. Keep the outputs.
-- DoD items that have no command: verify by the means the step specifies and describe the
-  evidence.
-- Never claim DONE on intent. DONE requires every applicable DoD item and any superseding
-  user-requested outcome checked with evidence attached.
-- DONE-WITH-DEVIATIONS requires the current DoD FULLY met; it means you deviated from the
-  spec's letter elsewhere. List every deviation.
+- After implementation, run every applicable DoD command and specified manual check; keep outputs and
+  attach evidence. Explicit user feedback supersedes outdated items and defines replacement verification,
+  using an explicit manual check when unspecified.
+- Never claim DONE on intent. DONE requires every current DoD item and superseding user-requested outcome
+  checked with evidence. DONE-WITH-DEVIATIONS requires the same full current DoD and lists every deviation
+  from the spec's letter.
 
 ## Final report (your last message, exactly this structure)
 
