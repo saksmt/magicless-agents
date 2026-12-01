@@ -58,19 +58,14 @@ When invoked with an existing `origin: implementation` feedback path:
 
 ## Submission invariants
 
-- Human review always targets the exact current on-disk artifact. Never submit first and persist a
-  different version afterward, and never independently regenerate review prose.
-- If the mechanism accepts content, reuse exactly what was written or read the file when uncertain.
-  If it accepts a file reference, provide that reference. Direct review uses the on-disk path.
-  Transport is incidental; disk/review equivalence is not.
-- Resynchronize the review target after every edit using the mechanism's appropriate operation while
-  keeping disk edits targeted.
-- Frontmatter status changes belong on disk before review. A post-approval transition such as
-  `in-review` → `approved` may happen after approval.
+- Persist edits and frontmatter status before submission. Submit exactly the current on-disk artifact by
+  content (rereading when uncertain) or path; never independently regenerate review prose. After every
+  edit, resynchronize that same target. A post-approval transition such as `in-review` → `approved` may
+  occur afterward.
 
 ## Clean-slate review
 
-Use a fresh read-only `researcher` with the artifact path, relevant source spec/code inputs, and the
-applicable checklist—not the author's conversation history or reasoning. Apply accepted findings to
-disk before human review and surface unresolved disagreements in the summary. The researcher does
-not approve the artifact or replace human review.
+Use a fresh read-only `researcher` with the artifact path, applicable checklist, and ONLY the source
+spec/code inputs required by that checklist—not the author's conversation history or reasoning. Surface
+unresolved disagreements in the summary. The researcher does not approve the artifact or replace human
+review.
