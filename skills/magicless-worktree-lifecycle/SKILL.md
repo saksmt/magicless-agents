@@ -34,7 +34,9 @@ Conditional procedure: applies ONLY when execution is `sequential-worktrees` or
   execution — it must contain all previously committed steps, or dependent steps build on a tree
   missing their dependency. Parallel steps fork from the same base.
 - Implementation, gate, and review all happen inside the worktree; implementer and reviewer receive
-  its full path.
+  its full path. Before gates/review and every green user pause, compare the review base with the
+  working-branch HEAD. When it advanced, load `magicless-worktree-synchronization` and follow its
+  outcomes before ordinary review or recovery. The creation-time base is not a permanent review base.
 - On explicit approval of the current proposal and final code state, follow the selected changeset
   lifecycle for commit and integration. Only after successful, verified integration, remove only the
   per-step worktree and delete the temp branch. Squash integration does not mark the temp branch as

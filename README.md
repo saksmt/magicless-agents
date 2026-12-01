@@ -76,6 +76,11 @@ since the last user-presented checkpoint. After explicit approval of the final c
 checkpoint mode integrates exactly one non-merge commit per step. Its message describes the final
 behavior only and contains no checkpoint messages, metadata, or review history.
 
+When the working branch advances, worktree modes synchronize the temporary branch before review:
+uncommitted changes are stashed and restored after a fast-forward, while checkpoint chains are
+rebased with updated base metadata. Conflicts return to the implementer, and the complete verification
+cycle runs against the new base before user approval.
+
 To select checkpoint mode as a project default, pair it with a worktree execution mode:
 
 ```markdown

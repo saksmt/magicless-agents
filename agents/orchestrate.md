@@ -53,7 +53,8 @@ malformed -> implementer counts as BLOCKED, reviewer counts as FAIL; escalate.
   | reviewer FAIL with DECOMPOSITION-MISMATCH + BLOCKER/MAJOR | `blocked` (hold code findings) |
   | FAIL solely from DECOMPOSITION-MISMATCH | `blocked` (awaits user routing, not rework) |
   | reviewer FAIL without DECOMPOSITION-MISMATCH / test-suite failure / gate failure | `in-progress` (rework) |
-  | user unblocks a `blocked` step | `pending` |
+  | user continues a synchronization-conflict BLOCKED step | `in-progress` (resume existing conflict; no capture) |
+  | user unblocks any other `blocked` step | `pending` |
 
   A `blocked` step is never re-scheduled until the user decides. When all steps are
   `committed`, set the index frontmatter `overall_status` to `done`.
@@ -140,10 +141,17 @@ Resolve execution and the changeset lifecycle before creating worktrees or sched
 3. Spawn the `implementer` subagent.
 4. On return: capture and verify changes per the selected changeset lifecycle. After capture, a
    BLOCKED report goes directly to point 7 without gates or review. For DONE/DONE-WITH-DEVIATIONS,
-   an EMPTY diff -> treat as a FALSE report: re-spawn once, then BLOCKED. Otherwise run the quick
-   gate — scoped build + lint + fmtcheck (commands from `common.md`). Fail -> apply **Suppression
-   approval on failure** when a request is present; otherwise send the failure back to the
-   implementer. Ordinary gate failures count toward the retry budget in point 6.
+   an EMPTY diff -> treat as a FALSE report: re-spawn once, then BLOCKED. Otherwise, in worktree
+   modes, run `magicless-worktree-synchronization` before the quick gate and follow its outcomes.
+   Conflict routes the exact state to the implementer and resumes the procedure without an
+   additional checkpoint; no gate/review runs before the state is synchronized. Implementer BLOCKED
+   follows point 7; if the user chooses to continue that conflict, set `in-progress` and resume the
+   existing Git state before ordinary spawn/capture instead of routing to `pending`. Failed stops for
+   user direction. Synchronization with a changed base invalidates previous green evidence/approval
+   and sets `in-progress`. Then run the quick gate — scoped build + lint + fmtcheck
+   (commands from `common.md`). Fail -> apply **Suppression approval on failure** when a request is
+   present; otherwise send the failure back to the implementer. Ordinary gate failures count toward
+   the retry budget in point 6.
 5. Gate pass -> spawn the `reviewer` subagent. If its FAIL report accompanies a suppression
    request, apply **Suppression approval on failure** before automatic rework; mismatch routing stays
    unchanged. Otherwise parse the structured report into exactly ONE of these branches:
@@ -191,9 +199,12 @@ Resolve execution and the changeset lifecycle before creating worktrees or sched
      revalidation so the agent completing final approval marks it addressed.
 8. Green review -> run the project-level test suite (from `common.md`). Suite failure ->
    apply **Suppression approval on failure** when a request is present; otherwise route the output
-   back to the implementer (a failed round). Suite
-   pass -> propose a commit message per the `magicless-git-ground-rules` skill's rules (whole
-   step, final state, no iteration history) -> PAUSE for user code review.
+   back to the implementer (a failed round). After a suite pass in worktree modes, verify the working
+   branch has not advanced from the review base. If it advanced, set `in-progress`, run
+   `magicless-worktree-synchronization`, and repeat quick gate + reviewer + project suite without
+   recapturing unchanged state; handle its outcomes per point 4. Only when the review base
+   is current, propose a commit message per `magicless-git-ground-rules` (whole step, final state, no
+   iteration history) -> PAUSE for user code review.
 
 ## User review pause (mandatory)
 
@@ -227,8 +238,11 @@ Resolve execution and the changeset lifecycle before creating worktrees or sched
 - Commit-message-only feedback: write it VERBATIM FIRST to
   `decomposition/implementation-steps/feedback/<step-id>_message_<iteration>.md`. Follow
   `magicless-git-ground-rules` to refine and re-present without a code-rework loop; do not rerun
-  gates/tests or consume a round, and keep the step `reviewed`. `_message_` files are commit-gate
-  artifacts, not code-rework instructions.
+  gates/tests or consume a round, and keep the step `reviewed`. In worktree modes, first confirm the
+  working branch has not advanced from the presented base; if it advanced, the message-only shortcut
+  does not apply — run `magicless-worktree-synchronization` and repeat the full code review cycle.
+  `_message_` files are
+  commit-gate artifacts, not code-rework instructions.
 - Mixed code and message feedback: run the full code loop and incorporate the message feedback into
   the fresh proposal afterward. Unprocessed feedback of either kind must never exist only in
   conversation context.

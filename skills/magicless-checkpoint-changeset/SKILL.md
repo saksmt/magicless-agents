@@ -13,12 +13,13 @@ procedure: the orchestrator owns every commit, amend, and integration.
 
 - At worktree creation, record the temporary branch's initial commit as the immutable full-SHA step
   base. It must be the working-branch HEAD from which the worktree was created.
-- Before every implementer spawn, require the worktree to be clean and record its HEAD, which must
-  be the expected checkpoint or, before the first checkpoint, the step base. The implementer is the
-  exclusive writer during its attempt; the user and other agents may inspect but not edit the
-  worktree. At implementer return, require HEAD still to equal the recorded pre-spawn HEAD before
-  staging anything. Unexpected dirt, external edits, or commits stop the lifecycle; never fold
-  unknown edits into a checkpoint.
+- Before every ordinary implementer spawn, require the worktree to be clean and record its HEAD,
+  which must be the expected checkpoint or, before the first checkpoint, the step base. The
+  implementer is the exclusive writer during its attempt; the user and other agents may inspect but
+  not edit the worktree. At implementer return, require HEAD still to equal the recorded pre-spawn
+  HEAD before staging anything. Unexpected dirt, external edits, or commits stop the lifecycle; never
+  fold unknown edits into a checkpoint. The conflict procedure in `magicless-worktree-synchronization`
+  is the only exception to the clean-spawn requirement.
 - After every implementer return with a non-empty step diff, including partial work accompanying
   BLOCKED, create ONE local checkpoint before gates or review. For BLOCKED, proceed directly to the
   orchestrator's BLOCKED routing after capture. A successful report with an empty diff creates no
@@ -61,9 +62,10 @@ procedure: the orchestrator owns every commit, amend, and integration.
   The ranges, not a prose summary, are the diff contract; the user may inspect either in their IDE.
 - When an active checkpoint step resumes in a fresh session, recover its diff state from
   first-parent `git log` messages. Validate that every checkpoint has the same existing step-base
-  ancestor, sequences are unique and monotonic, rounds are valid, and the current HEAD belongs to
-  that chain. Derive the human delta base from the trailers. Malformed metadata, a missing base,
-  non-linear history, or unexpected dirt stops the lifecycle; never guess a replacement base.
+  ancestor, the first checkpoint's parent equals that base, sequences are unique and monotonic,
+  rounds are valid, and the current HEAD belongs to that chain. Derive the human delta base from the
+  trailers. Malformed metadata, a missing base, non-linear history, or unexpected dirt stops the
+  lifecycle; never guess a replacement base.
   Recovery alone does not establish a green run or approval. For a `reviewed` step, re-present the
   current code with available review evidence, propose the final message again, and request current
   approval. If required green evidence is missing or uncertain, rerun gate, review, and project suite
@@ -74,16 +76,21 @@ procedure: the orchestrator owns every commit, amend, and integration.
 
 - Finalization requires the green run, explicit approval of the CURRENT cumulative code state and
   proposed final message, a clean worktree, and a clean main working tree. The approved checkpoint
-  must already have been presented to the user.
+  must already have been presented to the user, and the working-branch HEAD must still equal the
+  presented `Magicless-Step-Base`. If it advanced, repeat synchronization and review instead of
+  integrating. Immediately after this check, record that exact SHA as `integration-base`.
 - If a tracked `spec_root` leaves coordination-only changes in the main tree, do not include them in
   the squash or weaken the cleanliness rule. Present them for the normal separate gates/review and
   explicit message/commit approval required for orchestration artifacts, and create their own
-  non-step commit before integration; otherwise stop with the step worktree intact.
-- Record the working-branch HEAD and approved checkpoint. Before changing the main tree, compute the
-  expected integration tree with `git merge-tree --write-tree <working-branch-head>
-  <approved-checkpoint>`. On conflicts or any other failure, stop without discarding anything.
-  Immediately before merging, require both the working branch and temporary branch still to point
-  to those recorded commits.
+  non-step commit before integration; otherwise stop with the step worktree intact. After that exact
+  coordination commit, verify its parent is `integration-base` and update `integration-base` to its
+  SHA. Only this reviewed metadata commit may advance the base without another synchronization; any
+  other advancement repeats synchronization and review.
+- Record the approved checkpoint. Before changing the main tree, compute the expected integration
+  tree with `git merge-tree --write-tree <integration-base> <approved-checkpoint>`. On conflicts or
+  any other failure, stop without discarding anything. Immediately before merging, require the
+  working branch still to equal `integration-base` and the temporary branch still to equal the
+  approved checkpoint.
 - On the working branch, run `git merge --squash <approved-checkpoint-full-sha>`, never the movable
   branch name. Before committing, verify that `git write-tree` equals the expected integration tree
   and that the staged step diff is non-empty; any mismatch stops before an integration commit is
