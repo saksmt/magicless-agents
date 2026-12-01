@@ -50,8 +50,9 @@ malformed -> implementer counts as BLOCKED, reviewer counts as FAIL; escalate.
   | reviewer PASS + project suite pass | `reviewed` |
   | explicit final approval + integration commit done | `committed` |
   | BLOCKED | `blocked` |
-  | reviewer FAIL / test-suite failure / gate failure | `in-progress` (rework) |
+  | reviewer FAIL with DECOMPOSITION-MISMATCH + BLOCKER/MAJOR | `blocked` (hold code findings) |
   | FAIL solely from DECOMPOSITION-MISMATCH | `blocked` (awaits user routing, not rework) |
+  | reviewer FAIL without DECOMPOSITION-MISMATCH / test-suite failure / gate failure | `in-progress` (rework) |
   | user unblocks a `blocked` step | `pending` |
 
   A `blocked` step is never re-scheduled until the user decides. When all steps are
@@ -145,15 +146,19 @@ Resolve execution and the changeset lifecycle before creating worktrees or sched
    implementer. Ordinary gate failures count toward the retry budget in point 6.
 5. Gate pass -> spawn the `reviewer` subagent. If its FAIL report accompanies a suppression
    request, apply **Suppression approval on failure** before automatic rework; mismatch routing stays
-   unchanged. Otherwise parse the structured report:
-   - `RESULT: FAIL` from DECOMPOSITION-MISMATCH -> do NOT route to the implementer (the
-     decomposition or spec, not the code, may be wrong). Append the report to
-     `decomposition/implementation-steps/feedback/<step-id>_spec_<round>.md`, set `blocked`, and
+   unchanged. Otherwise parse the structured report into exactly ONE of these branches:
+   - DECOMPOSITION-MISMATCH alongside BLOCKER/MAJOR -> append the COMPLETE report to
+     `decomposition/implementation-steps/feedback/<step-id>_spec_<round>.md`, set `blocked`, present
+     the mismatch to the user, and HOLD every code finding. Do NOT route any finding to the
+     implementer before user resolution. Once the user resolves and resumes, pass the persisted
+     `_spec_` report to both agents and route the held code findings through rework.
+   - `RESULT: FAIL` from DECOMPOSITION-MISMATCH without BLOCKER/MAJOR -> do NOT route to the
+     implementer (the decomposition or spec, not the code, may be wrong). Append the complete report
+     to `decomposition/implementation-steps/feedback/<step-id>_spec_<round>.md`, set `blocked`, and
      present the finding + scope to the user; route per point 7.
-   - DECOMPOSITION-MISMATCH alongside BLOCKER/MAJOR -> set `blocked`, present the mismatch to
-     the user, and HOLD the other findings; route them to the implementer once the user resumes.
-   - `RESULT: FAIL` (any BLOCKER/MAJOR) -> route findings back to the implementer, append the
-     report to `decomposition/implementation-steps/feedback/<step-id>_round_<round>.md`.
+   - `RESULT: FAIL` from BLOCKER/MAJOR without DECOMPOSITION-MISMATCH -> append the complete report to
+     `decomposition/implementation-steps/feedback/<step-id>_round_<round>.md`, set `in-progress`, and
+     route the findings back to the implementer.
    - MINOR/NIT only -> report them to the user verbatim; they do not block.
 6. Retry budget: max 3 rounds without convergence -> stop and escalate to the user with both
    positions summarized. The user decides. A round is one implementer attempt through gate,
@@ -198,11 +203,13 @@ Resolve execution and the changeset lifecycle before creating worktrees or sched
   the verdict to the implementer AND to the reviewer on its next spawn), and a SUGGESTED final commit
   message. Ask whether anything else needs fixing and offer the message for feedback. The step remains
   `reviewed` while waiting.
-- Code/design feedback: write it VERBATIM FIRST to
-  `decomposition/implementation-steps/feedback/<step-id>_user_<round>.md`, then route it to the
-  implementer and repeat the full lifecycle from step 3. Present a fresh report and suggestion
-  afterward; any previous proposal or approval is invalidated. User-directed rework does not
-  consume an implementation round.
+- Code/design feedback: allocate the next monotonically increasing `<iteration>` from existing
+  `<step-id>_user_*.md` files for this step, independently of retry rounds and the separate
+  commit-message iteration counter. Never overwrite an earlier artifact. Write the feedback VERBATIM
+  FIRST to `decomposition/implementation-steps/feedback/<step-id>_user_<iteration>.md`, then route it
+  to the implementer and repeat the full lifecycle from step 3. Present a fresh report and suggestion
+  afterward; any previous proposal or approval is invalidated. User-directed rework does not consume
+  an implementation round.
 - Commit-message-only feedback: write it VERBATIM FIRST to
   `decomposition/implementation-steps/feedback/<step-id>_message_<iteration>.md`. Follow
   `magicless-git-ground-rules` to refine and re-present without a code-rework loop; do not rerun
