@@ -36,10 +36,10 @@ malformed -> implementer counts as BLOCKED, reviewer counts as FAIL; escalate.
   both receive ALL applicable code/design feedback paths in
   `decomposition/implementation-steps/feedback/` matching `<step-id>_user_*`, `<step-id>_round_*`,
   or `<step-id>_spec_*`; exclude commit-message-only `_message_` files. The reviewer additionally
-  receives the generic changeset selector and any baseline required by the selected changeset
-  lifecycle, approved suppressions (if any), and the implementer report. The REVIEWER computes the
-  changed-file set from the supplied selector without loading or knowing the lifecycle. You never
-  derive or relay step-change file lists, and the implementer's FILES-CHANGED is informational only.
+  receives the generic changeset selector, approved suppressions (if any), and the implementer
+  report. The REVIEWER computes the changed-file set from the supplied selector without loading or
+  knowing the lifecycle. You never derive or relay step-change file lists, and the implementer's
+  FILES-CHANGED is informational only.
 - `decomposition/index.md` is the single source of truth for progress. Update a step's Status
   after every transition:
 

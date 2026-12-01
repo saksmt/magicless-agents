@@ -64,9 +64,11 @@ procedure: the orchestrator owns every commit, amend, and integration.
   ancestor, sequences are unique and monotonic, rounds are valid, and the current HEAD belongs to
   that chain. Derive the human delta base from the trailers. Malformed metadata, a missing base,
   non-linear history, or unexpected dirt stops the lifecycle; never guess a replacement base.
-  Recovery alone does not establish a green run or approval: use the index status, re-present a
-  `reviewed` step without rerunning its code loop, and stop for user direction whenever the phase is
-  uncertain rather than scheduling different work.
+  Recovery alone does not establish a green run or approval. For a `reviewed` step, re-present the
+  current code with available review evidence, propose the final message again, and request current
+  approval. If required green evidence is missing or uncertain, rerun gate, review, and project suite
+  rather than fabricating it. Never infer prior approval from the index alone. Stop for user
+  direction whenever the phase is uncertain rather than scheduling different work.
 
 ## Final squash integration
 

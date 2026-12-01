@@ -66,7 +66,7 @@ The orchestrator persists `changeset_lifecycle` in the decomposition index. A pr
 may also be set in the target project's configuration:
 
 - `uncommitted` keeps the whole step uncommitted until final approval. It works with every execution
-  mode and preserves kept-change baselines in `sequential-main`.
+  mode and starts from a clean tree; there is no kept-change baseline mode.
 - `checkpoint-squash` is available with worktree execution. The orchestrator creates a disposable
   local checkpoint after each non-empty implementer attempt, before gates and review. These commits
   make ordinary IDE history and compare views usable; they are not approvals and are never pushed.

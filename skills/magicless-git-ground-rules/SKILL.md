@@ -10,11 +10,15 @@ Obligations, not reference material.
 ## Session start (before ANY other action)
 
 1. Run `git status` and check the current branch.
-2. Uncommitted changes present -> STOP. Ask the user what to do with them (commit, stash,
-   discard, or they belong to the work) before doing anything else. Never silently build on
-   a dirty tree. If they belong to the work: record the baseline
-   (`git status --porcelain`) and relay it to every reviewer spawn — the reviewer subtracts
-   it from its changed-file set.
+2. Uncommitted changes present -> STOP all mutations. If an existing decomposition may be resuming,
+   the orchestrator may resolve the spec root and read its index only to identify an active
+   `uncommitted` step; that step follows its fresh-session recovery procedure instead of this guard.
+   This is not a kept-change baseline and never applies to a pending/new step or unknown dirt. In
+   every other case, offer exactly three resolutions: commit through the normal checks with explicit
+   message/commit approval; reset/discard only after showing exactly what will be discarded and
+   receiving explicit confirmation; or stash with a clear identifier, including untracked non-ignored
+   files when needed. Never offer to keep changes and build on them. After the chosen action, require
+   `git status --porcelain` to be empty; otherwise remain stopped.
 3. On the project's default branch (main/master/develop — check AGENTS.md and git remote
    for the convention) -> STOP. Ask the user whether to proceed directly on it or create a
    feature branch per project rules. Record the answer; all steps and commits use it.
