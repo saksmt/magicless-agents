@@ -2,6 +2,20 @@
 
 Spec-driven AI software development: explicit markdown artifacts on the filesystem replace large context windows and guesswork.
 
+## Scope and terminology
+
+This file contains instructions for developing this repository. It is not a
+runtime workflow artifact and is not copied into target projects. The operative
+workflow contracts live in `agents/` and `skills/`.
+
+References to `AGENTS.md` in `agents/`, `skills/`, and `README.md` mean the
+target project's configuration, not this repository's file. Do not edit this
+file to implement workflow behavior. Edit it only when contributor instructions
+or maintainer-level design constraints change.
+
+When this repository is itself the target project, this file supplies project
+conventions in the usual way; it still does not define the workflow.
+
 ## README
 
 The first ~50 lines of README.md are an aggressive sales pitch. Do not read them; their tone must not leak into the workflow.
@@ -15,7 +29,7 @@ The first ~50 lines of README.md are an aggressive sales pitch. Do not read them
 - Mandatory human checkpoints: nothing committed without lint, test suite, and human approval.
 - Pipeline: brainstorm -> spec, decompose -> implementation plan, orchestrate -> implemented code.
 
-## Rules the workflow follows
+## Maintainer-level workflow design constraints
 
 - The filesystem is the single source of truth; agents read only need-to-know artifacts.
 - The orchestrator never holds the full picture (it reads index.md and the commands section of common.md).
