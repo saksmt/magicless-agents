@@ -11,7 +11,7 @@ checkpoints.
 
  - **Context Starvation over Context Bloat:** Hyped agent workflows start with the context
    window half-full of framework bloat before a single line of actual code is evaluated.
-   `magicless-agents` operates on under a thousand lines of system prompts across all agents and
+   `magicless-agents` operates on under two thousand lines of system prompts across all agents and
    skills combined. Feeding an LLM an entire repository guarantees hallucinations and
    compaction issues. Here, the filesystem acts as a prosthetic memory: every architectural
    constraint, step-by-step plan, and feedback loop is permanently tethered to explicit,
@@ -75,6 +75,14 @@ Have a proper high-level specification/overview? -> `decompose` it until there's
 Have a proper implementation plan? -> `orchestrate` it until it's implemented.
 
 For best results create a new session for each step, even if your harness allows for switching agents/modes on the fly in the same session.
+
+### Idea behind
+
+Mapped to proper software engineering process:
+
+ - `brainstorm` - create a JIRA epic with supporting business specification
+ - `decompose` - split epic into tasks/sub-tasks along with solution design
+ - `orchestrate` - run an iteration on it (sprint), with proper review and implementation split
 
 ## Architecture
 
