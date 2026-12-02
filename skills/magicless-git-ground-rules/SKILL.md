@@ -59,9 +59,9 @@ bookkeeping defined by the checkpoint lifecycle, not draft final messages.
 
 Never reference git-ignored artifacts in tracked content, commit messages, tags, or branch names. The
 temporary per-step worktree rule above is the only branch-name exception and still forbids literal
-spec-root paths. Do not document the fallback spec location in tracked project instructions; project
-overrides point to TRACKED paths. `orchestrate` owns messages/branch names, the implementer owns tracked
-content, and the reviewer flags violations as MAJOR. Fix every violation before committing.
+spec-root paths. Do not document the fallback spec location in tracked project instructions.
+`orchestrate` owns messages/branch names, the implementer owns tracked content, and the reviewer flags
+violations as MAJOR. Fix every violation before committing.
 
 Under a tracked `spec_root`, git-ignore `feedback/`, `decomposition/feedback/`, and
 `decomposition/implementation-steps/feedback/` (or exclude them from step

@@ -60,6 +60,11 @@ Example:
 spec_root: .my-git-ignored-directory/for/specs
 ```
 
+This is a valid ignored project override. Project, user-global, and fallback declarations all support
+tracked or ignored roots; their origin does not determine classification. The workflow checks actual
+tracked artifacts with `git ls-files` and effective ignore coverage with `git check-ignore`. A new
+root that is neither tracked nor ignored requires an explicit track-or-ignore decision.
+
 ### Changeset lifecycles
 
 The orchestrator persists `changeset_lifecycle` in the decomposition index. A project-level default

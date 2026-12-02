@@ -79,8 +79,8 @@ procedure: the orchestrator owns every commit, amend, and integration.
   must already have been presented to the user, and the working-branch HEAD must still equal the
   presented `Magicless-Step-Base`. If it advanced, repeat synchronization and review instead of
   integrating. Immediately after this check, record that exact SHA as `integration-base`.
-- If a tracked `spec_root` leaves coordination-only changes in the main tree, do not include them in
-  the squash or weaken the cleanliness rule. Present them for the normal separate gates/review and
+- If Git reports tracked coordination-only changes in the main tree, do not include them in the
+  squash or weaken the cleanliness rule, regardless of spec-root classification. Present them for the normal separate gates/review and
   explicit message/commit approval required for orchestration artifacts, and create their own
   non-step commit before integration; otherwise stop with the step worktree intact. After that exact
   coordination commit, verify its parent is `integration-base` and update `integration-base` to its
@@ -107,3 +107,8 @@ procedure: the orchestrator owns every commit, amend, and integration.
   user. If a commit was created before verification failed, require explicit user-directed recovery
   and prohibit automatic retry or another integration attempt. Parallel steps still integrate in
   user-approval order, one final commit per step.
+- After the orchestrator records `committed` and any applicable `overall_status: done`, if Git reports
+  tracked coordination-only changes, handle them through the same separate gates/review and explicit
+  message/commit approval, regardless of spec-root classification. Create their non-step coordination
+  commit before cleanup or scheduling, even when a pre-integration coordination commit was already
+  required. With no tracked coordination changes, proceed directly to cleanup.

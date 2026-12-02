@@ -249,8 +249,10 @@ Resolve execution and the changeset lifecycle before creating worktrees or sched
 - Reviewer PASS, MINOR/NIT-only findings, or completing the latest fixes is not integration-commit
   authorization. Only unambiguous approval of the CURRENT proposal and final code state (for example,
   "proceed" at this gate), with no pending suppression request, authorizes final integration.
-  Complete finalization per the selected changeset lifecycle before scheduling additional steps, then
-  set the step to `committed`. Any code change or revised proposal requires fresh approval.
+  Complete step integration per the selected changeset lifecycle, then set the step to `committed`
+  (and `overall_status: done` when applicable). Complete any required post-integration coordination
+  commit for those status artifacts per that lifecycle and require a clean main tree before worktree
+  cleanup or scheduling additional steps. Any code change or revised proposal requires fresh approval.
 
 ## Reporting
 

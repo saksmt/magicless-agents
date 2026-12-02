@@ -37,7 +37,7 @@ The first ~50 lines of README.md are an aggressive sales pitch. Do not read them
 - Nothing commits without the build/lint/fmt gate, review, test suite, and human approval.
 - Spec/reality mismatch escalates to the user; never auto-corrected.
 - Spawn limits: brainstorm/decompose never spawn implementer(-flash) or reviewer; explore spawns nothing; researcher -> explore (max 3); implementer(-flash) -> explore (max 3); reviewer -> explore (max 3) and researcher (max 1).
-- Intermediate files go in a configurable <spec-root> (default .ignoreme/specs), never committed.
+- Intermediate files go in a configurable <spec-root> (default .ignoreme/specs). Tracked spec artifacts and implementation changes use separate commits; feedback is never part of step commits.
 
 ## Developing this repo
 

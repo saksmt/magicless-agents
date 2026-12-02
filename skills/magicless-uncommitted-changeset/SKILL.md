@@ -45,6 +45,11 @@ orchestrator-only procedure.
 - No intermediate commits or squash procedure is part of this lifecycle. If the current worktree
   already has a magicless checkpoint chain, stop: switching an active step to this lifecycle is not
   a supported migration and must never merge that checkpoint history.
+- After verified step integration AND after the orchestrator records `committed` and any applicable
+  `overall_status: done`, if Git reports tracked coordination-only changes, present them for normal
+  separate gates/review and explicit message/commit approval, regardless of spec-root classification.
+  Create their own non-step commit before scheduling another step. Never include coordination
+  artifacts in the implementation commit or leave them for an unrelated later change.
 
 ## Fresh-session recovery
 

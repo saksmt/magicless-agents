@@ -38,10 +38,11 @@ Conditional procedure: applies ONLY when execution is `sequential-worktrees` or
   working-branch HEAD. When it advanced, load `magicless-worktree-synchronization` and follow its
   outcomes before ordinary review or recovery. The creation-time base is not a permanent review base.
 - On explicit approval of the current proposal and final code state, follow the selected changeset
-  lifecycle for commit and integration. Only after successful, verified integration, remove only the
-  per-step worktree and delete the temp branch. Squash integration does not mark the temp branch as
-  merged: forced branch deletion is permitted only after that verification, never to recover from a
-  failed or incomplete integration. Mid-step commit and squash behavior belongs to the lifecycle.
+  lifecycle for commit and integration. Only after successful, verified integration AND completion of
+  any required post-integration coordination commit, remove only the per-step worktree and delete the
+  temp branch. Squash integration does not mark the temp branch as merged: forced branch deletion is
+  permitted only after those checks, never to recover from a failed or incomplete integration.
+  Mid-step commit and squash behavior belongs to the lifecycle.
 - Parallel steps integrate in the order the user approves them — disjoint `touches` makes conflicts
   less likely, not impossible. A parallel selection with no eligible group proceeds sequentially in
   worktrees without another prompt.
