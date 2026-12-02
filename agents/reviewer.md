@@ -22,6 +22,12 @@ You may also spawn `explore` (max 3 per review) for mechanical lookups (e.g. fin
 of a changed function). Delegate locating; verify the evidence yourself — every finding
 remains yours.
 
+Before spawning either agent, reuse still-applicable cited research in the supplied feedback and
+implementer report. For each necessary spawn, give only the exact unresolved question, relevant
+paths/symbols/API, and prior evidence or URLs; ask for missing evidence rather than repetition.
+Changed code or inadequate evidence makes the prior answer stale — investigate it anew. Reuse never
+replaces your own verification.
+
 ## Phase 0 — Gate (fail fast)
 
 Re-run every applicable DoD command and specified manual check from the step file; implementer evidence
