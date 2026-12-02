@@ -184,15 +184,15 @@ Resolve execution and the changeset lifecycle before creating worktrees or sched
      and append the applied delta to the report file. For a `touches` expansion, recompute overlap
      against active and pending parallel work before resuming; hold or serialize the expanded step
      if its new envelope overlaps active work. Never allow silent mid-run scope growth.
-   - `architecture` -> design work, not yours. Write the core issue to
-     `decomposition/feedback/<iteration>_implementation_architecture.md` (`status: new`,
+   - `architecture` -> design work, not yours. Load `magicless-design-feedback` before writing the
+     core issue to `decomposition/feedback/<iteration>_implementation_architecture.md` (`status: new`,
       `origin: implementation`); the user re-invokes `decompose` with the delta AND that exact
       feedback path, which decompose must consume per the implementation-origin feedback rules. If
       committed work is invalidated, propose a remediation step: decompose authors BOTH its step file
       and index row with approval. You only verify the result, using the frontmatter-only read
       exception above to compare every changed/new row with its step metadata. Never append the row
       yourself or rewrite committed history on your own initiative.
-   - `specification` / `unknown` -> write the core issue to
+   - `specification` / `unknown` -> load `magicless-design-feedback` before writing the core issue to
      `feedback/<iteration>_implementation_spec.md` (`status: new`, `origin: implementation`),
      present as-is to the user with that exact path; the user (optionally with `brainstorm`) amends
      spec.md, then `decompose` re-validates. Pass the same feedback path through amendment and

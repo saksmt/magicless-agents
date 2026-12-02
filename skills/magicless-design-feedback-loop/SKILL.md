@@ -36,8 +36,8 @@ Drive each file to approval:
    policy and incorporate accepted findings before human submission.
 3. Submit the current artifact using the configured/confirmed mechanism, or present the on-disk file
    directly for `none`.
-4. On feedback: write the feedback verbatim to a design-feedback file with `status: new`
-   (see `magicless-design-feedback`); apply targeted edits that address ONLY the raised issues;
+4. On feedback: load `magicless-design-feedback`, then write the feedback verbatim to a
+   design-feedback file with `status: new`; apply targeted edits that address ONLY the raised issues;
    mark the feedback file `status: addressed`. Never rewrite the whole file unless the user
    explicitly asks.
 5. Post a short summary of what changed and resubmit the updated artifact for human review.
@@ -45,9 +45,10 @@ Drive each file to approval:
 
 ## Implementation-origin feedback
 
-When invoked with an existing `origin: implementation` feedback path:
+When invoked with an existing `origin: implementation` feedback path, load
+`magicless-design-feedback` FIRST, then:
 
-- Read that exact file FIRST and treat it as required input; do not rely only on a delta summary or
+- Read that exact file and treat it as required input; do not rely only on a delta summary or
   create a duplicate feedback file for the same issue.
 - Resolve it through the normal targeted artifact edits and human-review loop.
 - Mark it `status: addressed` ONLY after the corresponding resolution is applied and approved. If any
