@@ -46,10 +46,12 @@ orchestrator-only procedure.
   already has a magicless checkpoint chain, stop: switching an active step to this lifecycle is not
   a supported migration and must never merge that checkpoint history.
 - After verified step integration AND after the orchestrator records `committed` and any applicable
-  `overall_status: done`, if Git reports tracked coordination-only changes, present them for normal
-  separate gates/review and explicit message/commit approval, regardless of spec-root classification.
-  Create their own non-step commit before scheduling another step. Never include coordination
-  artifacts in the implementation commit or leave them for an unrelated later change.
+  `overall_status: done`, if Git reports tracked coordination-only changes, present the exact
+  coordination diff and gate evidence for separate HUMAN review — not the implementation reviewer,
+  whose scope excludes the feature-spec tree. Require explicit approval of the current metadata and
+  commit message, regardless of spec-root classification. Create their own non-step commit before
+  scheduling another step. Never include coordination artifacts in the implementation commit or leave
+  them for an unrelated later change.
 
 ## Fresh-session recovery
 

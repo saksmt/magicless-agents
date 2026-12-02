@@ -80,9 +80,11 @@ procedure: the orchestrator owns every commit, amend, and integration.
   presented `Magicless-Step-Base`. If it advanced, repeat synchronization and review instead of
   integrating. Immediately after this check, record that exact SHA as `integration-base`.
 - If Git reports tracked coordination-only changes in the main tree, do not include them in the
-  squash or weaken the cleanliness rule, regardless of spec-root classification. Present them for the normal separate gates/review and
-  explicit message/commit approval required for orchestration artifacts, and create their own
-  non-step commit before integration; otherwise stop with the step worktree intact. After that exact
+  squash or weaken the cleanliness rule, regardless of spec-root classification. Present the exact
+  coordination diff and gate evidence for separate HUMAN review — not the implementation reviewer,
+  whose scope excludes the feature-spec tree. Require explicit approval of the current metadata and
+  commit message, then create their own non-step commit before integration; otherwise stop with the
+  step worktree intact. After that exact
   coordination commit, verify its parent is `integration-base` and update `integration-base` to its
   SHA. Only this reviewed metadata commit may advance the base without another synchronization; any
   other advancement repeats synchronization and review.
