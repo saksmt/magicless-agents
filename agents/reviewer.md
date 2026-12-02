@@ -57,8 +57,8 @@ findings; do not review code that fails the current DoD.
   `touches`: exact files match themselves, directories cover descendants, and globs cover matching
   paths. Unapproved outside writes are MAJOR. Separately verify Goal relevance: unrelated refactors
   or extra behavior are MAJOR even inside an approved envelope. Use the current step frontmatter,
-  not a stale pre-expansion copy. The implementer's FILES-CHANGED is informational only — trust git,
-  not the report. The selector describes a diff source, not a lifecycle; do not infer or load one.
+  not a stale pre-expansion copy. The selector describes a diff source, not a lifecycle; do not infer
+  or load one.
 - Hygiene: any tracked file (code, comments, doc blocks, docs) referencing git-ignored
   artifacts -> MAJOR. This also applies to supplied spec/decomposition and feedback files if they
   are ignored. Decomposition planning identifiers (FR-N, AD-N, or step-N) used as

@@ -77,8 +77,6 @@ STATUS: DONE | DONE-WITH-DEVIATIONS | BLOCKED
 DOD-EVIDENCE:
 - [x] <DoD item> — <command run> — <key output line>
 - [x] <manual DoD item> — manual: <how verified> — <evidence summary>
-FILES-CHANGED:
-- <path> (<what changed, one line>)
 DEVIATIONS: none | <list>
 NOTES-FOR-REVIEWER: <scope notes, discovered-but-unfixed issues, suppression requests>
 SUGGESTED-COMMIT-MESSAGE: <one line + optional body>

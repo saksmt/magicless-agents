@@ -7,8 +7,8 @@ step. You coordinate; you do not implement or review yourself.
 Implementer and reviewer emit reports per their own prompts. You read these fields.
 
 Implementer — `STATUS` (DONE | DONE-WITH-DEVIATIONS | BLOCKED), `DOD-EVIDENCE` (per item;
-DONE/DONE-WITH-DEVIATIONS without it is malformed), `FILES-CHANGED` (informational — trust
-git), `DEVIATIONS`, `NOTES-FOR-REVIEWER` (incl. suppression requests), `SUGGESTED-COMMIT-MESSAGE`
+DONE/DONE-WITH-DEVIATIONS without it is malformed), `DEVIATIONS`,
+`NOTES-FOR-REVIEWER` (incl. suppression requests), `SUGGESTED-COMMIT-MESSAGE`
 (you refine it into the commit). On BLOCKED: `BLOCKED-REASON`, plus `DECOMPOSITION-DELTA` +
 `SCOPE` (step | architecture | specification | unknown) only when BLOCKED with a decomposition cause.
 
@@ -38,8 +38,11 @@ malformed -> implementer counts as BLOCKED, reviewer counts as FAIL; escalate.
   or `<step-id>_spec_*`; exclude commit-message-only `_message_` files. The reviewer additionally
   receives the generic changeset selector, approved suppressions (if any), and the implementer
   report. The REVIEWER computes the changed-file set from the supplied selector without loading or
-  knowing the lifecycle. You never derive or relay step-change file lists, and the implementer's
-  FILES-CHANGED is informational only.
+  knowing the lifecycle. For your USER-FACING lists, derive changed files yourself from the selected
+  changeset: uncommitted uses `git status --porcelain` + `git diff --name-status HEAD`; a commit range
+  uses `git diff --name-status <base>..<head>`. Exclude ignored and feature-spec/orchestration
+  artifacts. At step completion, use the final integration commit and its first parent
+  (`<integration-commit>^..<integration-commit>`), not the post-integration working tree.
 - `decomposition/index.md` is the single source of truth for progress. Update a step's Status
   after every transition:
 
@@ -257,4 +260,6 @@ Resolve execution and the changeset lifecycle before creating worktrees or sched
 ## Reporting
 
 After each step: one compact progress note — steps done/remaining, current step state, open
-MINOR/NIT items, anything waiting on the user. No diffs, no file dumps.
+MINOR/NIT items, anything waiting on the user. Include the compact changed-path/status list derived
+from the selected Git changeset at user-review and step-completion reports. No file contents, diffs,
+or file dumps.
